@@ -3,101 +3,443 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090a09">
-  <meta name="description" content="Ridlo Abelian builds AI infrastructure, independent digital businesses, and productive waqf systems.">
-  <meta property="og:title" content="Ridlo Abelian — Founder Operating System">
-  <meta property="og:description" content="Waqf × AI × Independent Digital Businesses">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="Ridlo Abelian (S.T., M.Si., CWC, CTA) — Agentic Systems Architect, Quantitative Sharia Investor, and Productive Waqf Leader. Shipping pure-Rust & Cloudflare edge runtimes, Odoo 18–20 Sharia/NPO ERP suites, zero-riba Web3 ledgers, and institutional waqf systems.">
+  <meta property="og:title" content="Ridlo Abelian — Agentic Systems, Sharia ERP & Productive Waqf">
+  <meta property="og:description" content="Ridlo (Spiritual Alignment) ⊕ Abelian (Commutative Systems) = Scalable Impact. Pure-Rust agents, Cloudflare edge infra, Odoo 18–20 Sharia ERP, and productive waqf systems.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ridloabelian.github.io/">
-  <title>Ridlo Abelian — Founder Operating System</title>
+  <meta property="og:image" content="https://ridlo.id/og-image.png?v=4">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ridlo Abelian — Agentic Systems, Sharia ERP & Productive Waqf">
+  <meta name="twitter:description" content="Agentic Systems Architect, Quantitative Sharia Investor & Productive Waqf Leader based in Bandung, Indonesia.">
+  <meta name="twitter:image" content="https://ridlo.id/og-image.png?v=4">
+  <title>Ridlo Abelian — Agentic Systems, Sharia ERP & Productive Waqf</title>
   <link rel="icon" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem('ra-theme')||'dark';var v=t==='light'?'light':'dark';document.documentElement.dataset.theme=v;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=v==='light'?'#fafafa':'#09090b';}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
   <link rel="stylesheet" href="/site.css">
   <script src="/site.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="nav shell">
-    <a class="brand" href="#top" aria-label="Ridlo Abelian home"><span>RA</span> Ridlo Abelian</a>
-    <nav aria-label="Primary navigation">
-      <a href="#builds">Builds</a><a href="#system">System</a><a href="/brain/">Brain</a><a href="#about">About</a>
-    </nav>
-    <a class="nav-cta" href="mailto:hello@ridlo.id">Connect</a>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="nav shell">
+      <a class="brand" href="#top" aria-label="Ridlo Abelian home">
+        <span class="brand-mark">RA</span>
+        <span class="brand-text">
+          <strong>Ridlo Abelian</strong>
+          <small>S.T. · M.Si. · CWC · CTA</small>
+        </span>
+      </a>
+
+      <nav id="primary-nav" aria-label="Primary navigation">
+        <a href="#pillars">Pillars</a>
+        <a href="#ecosystem">Ecosystem</a>
+        <a href="#system">Architecture</a>
+        <a href="#now">Now</a>
+        <a href="/brain/">Graph</a>
+        <a class="nav-external" href="https://ridlo.id" target="_blank" rel="noopener">Second Brain <span>↗</span></a>
+      </nav>
+
+      <div class="nav-controls">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" aria-pressed="false" title="Toggle dark/light theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+        </button>
+        <a class="nav-cta" href="mailto:hello@ridlo.id">Connect</a>
+        <button type="button" class="icon-btn menu-btn" id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+        </button>
+      </div>
+    </div>
   </header>
 
   <main id="main">
     <section class="hero shell" id="top">
       <div class="hero-copy reveal">
-        <p class="eyebrow"><span class="pulse"></span> Founder operating system · Indonesia</p>
-        <h1>Building systems that<br><em>compound good.</em></h1>
-        <p class="lede">AI infrastructure, independent digital businesses, and productive waqf systems—built halal-first, operated by agents, governed by humans.</p>
-        <div class="actions"><a class="button primary" href="#builds">Explore builds</a><a class="button secondary" href="/brain/">Enter second brain <span>↗</span></a></div>
-        <div class="thesis"><span>Waqf × AI × Independent Digital Businesses</span><span>Target · Rp1T by Q1 2030</span></div>
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> BANDUNG, INDONESIA · S.T. · M.Si. · CWC · CTA</p>
+        <h1>Good intentions require<br><em>scalable systems.</em></h1>
+        <p class="lede">Agentic Systems Architect, Quantitative Sharia Investor, and Productive Waqf Leader. Shipping pure-Rust &amp; Cloudflare edge runtimes, Odoo 18–20 Sharia/NPO ERP suites, zero-riba Web3 ledgers, and institutional waqf infrastructure—agent-operated, human-governed, halal-first.</p>
+
+        <div class="formula-box">
+          <span class="formula-label">IDENTITY AXIS</span>
+          <p><strong>Ridlo</strong> <span>(Al-Ridhā · Spiritual Alignment)</span> <em>⊕</em> <strong>Abelian</strong> <span>(a ∘ b = b ∘ a · Commutative Systems)</span> <em>=</em> <strong>Scalable Impact</strong></p>
+        </div>
+
+        <div class="actions">
+          <a class="button primary" href="#ecosystem">Explore ecosystem</a>
+          <a class="button secondary" href="https://ridlo.id" target="_blank" rel="noopener">Open Second Brain (ridlo.id) <span>↗</span></a>
+          <a class="button ghost" href="/brain/">Interactive graph →</a>
+        </div>
+
+        <div class="credentials" aria-label="Academic and professional credentials">
+          <div><strong>S.T.</strong><span>Teknik Elektro &amp; ARC ITB Roots</span></div>
+          <div><strong>M.Si.</strong><span>Islamic Finance (Keuangan Syariah)</span></div>
+          <div><strong>CWC</strong><span>BWI Cash Waqf Nazhir (STBPN 3.3.00386)</span></div>
+          <div><strong>CTA</strong><span>Quantitative Sharia Equity &amp; Risk</span></div>
+        </div>
       </div>
-      <a class="graph-card reveal delay" href="/brain/" aria-label="Open public second brain">
-        <canvas id="hero-graph" aria-hidden="true"></canvas>
-        <div class="graph-top"><span>PUBLIC KNOWLEDGE GRAPH</span><span class="live">LIVE</span></div>
-        <div class="graph-caption"><strong>Second Brain</strong><span>Ideas become systems.</span></div>
-      </a>
+
+      <div class="hero-telemetry reveal delay">
+        <div class="graph-card card-spot">
+          <div class="graph-top">
+            <span>SECOND BRAIN TELEMETRY · RIDLO.ID</span>
+            <span class="live-badge" id="brain-sync-badge">LIVE GRAPH</span>
+          </div>
+          <canvas id="hero-graph" aria-label="Interactive preview of Ridlo Abelian knowledge graph"></canvas>
+          <div class="graph-overlay">
+            <div class="stats-row" id="hero-stats">
+              <div><strong data-stat="notes">40</strong><span>ZK Notes</span></div>
+              <div><strong data-stat="essays">13</strong><span>Essays</span></div>
+              <div><strong data-stat="ventures">15</strong><span>Ventures</span></div>
+              <div><strong data-stat="edges">161</strong><span>Edges</span></div>
+            </div>
+            <div class="endpoint-bar">
+              <code>curl -fsSL https://ridlo.id/llms.txt</code>
+              <div class="endpoint-actions">
+                <button type="button" id="copy-llms" class="copy-btn">Copy</button>
+                <a class="graph-enter" href="/brain/">Enter /brain/ →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="marquee" aria-label="Operating thesis"><div>SERVERLESS-FIRST <i>•</i> AGENT-OPERATED <i>•</i> HUMAN-GOVERNED <i>•</i> HALAL-FIRST <i>•</i> BORING TECHNOLOGY <i>•</i> REAL OUTCOMES</div></section>
-
-    <section class="section shell" id="about">
-      <div class="section-head"><p class="kicker">01 · OPERATING MODEL</p><h2>One life. Four modes.</h2><p>Clear boundaries. No portfolio theater.</p></div>
-      <div class="modes">
-        <article><b>01</b><h3>Build</h3><p>B2B AI infrastructure through SAIF. B2C digital products through Prodig. Selected Web3 systems.</p></article>
-        <article><b>02</b><h3>Serve</h3><p>Agentic implementation, paid traffic, and content that turns capability into measurable outcomes.</p></article>
-        <article><b>03</b><h3>Invest</h3><p>Sharia-screened Indonesian equities and carefully selected digital assets. Principles over hype.</p></article>
-        <article><b>04</b><h3>Lead</h3><p>CEO at Amal Produktif. Innovation for Indonesia's nazhir ecosystem. Institutions remain institutionally separate.</p></article>
+    <section class="marquee" aria-label="Operating principles ticker">
+      <div class="marquee-inner">
+        <div class="marquee-track">
+          <span>SERVERLESS-FIRST</span><i>•</i>
+          <span>AGENT-OPERATED</span><i>•</i>
+          <span>HUMAN-GOVERNED</span><i>•</i>
+          <span>HALAL-FIRST</span><i>•</i>
+          <span>ZERO-RIBA</span><i>•</i>
+          <span>LA YUFTI GUARDRAILS</span><i>•</i>
+          <span>$0 IDLE LOCK</span><i>•</i>
+          <span>PSAK 412 / 109</span><i>•</i>
+          <span>SROI 1.95x–5.14x</span><i>•</i>
+          <span>FIRST PRINCIPLES</span><i>•</i>
+        </div>
+        <div class="marquee-track" aria-hidden="true">
+          <span>SERVERLESS-FIRST</span><i>•</i>
+          <span>AGENT-OPERATED</span><i>•</i>
+          <span>HUMAN-GOVERNED</span><i>•</i>
+          <span>HALAL-FIRST</span><i>•</i>
+          <span>ZERO-RIBA</span><i>•</i>
+          <span>LA YUFTI GUARDRAILS</span><i>•</i>
+          <span>$0 IDLE LOCK</span><i>•</i>
+          <span>PSAK 412 / 109</span><i>•</i>
+          <span>SROI 1.95x–5.14x</span><i>•</i>
+          <span>FIRST PRINCIPLES</span><i>•</i>
+        </div>
       </div>
     </section>
 
-    <section class="section builds-wrap" id="builds"><div class="shell">
-      <div class="section-head light"><p class="kicker">02 · SELECTED BUILDS</p><h2>Systems in the real world.</h2><p>Less announcement. More working infrastructure.</p></div>
-      <div class="builds">
-        <a href="https://saif.co.id" target="_blank" rel="noopener"><div class="build-meta"><span>01 / B2B AI</span><span>ACTIVE ↗</span></div><h3>SAIF</h3><p>Agentic infrastructure for businesses: Cloud, Agent, Brain, Router, Fleet, Guard.</p><small>Secure AI infrastructure · Indonesia</small></a>
-        <a href="https://prodig.id" target="_blank" rel="noopener"><div class="build-meta"><span>02 / B2C</span><span>BUILDING ↗</span></div><h3>Prodig</h3><p>AI-native digital products designed for direct, useful outcomes.</p><small>Independent digital business</small></a>
-        <a href="https://amalproduktif.or.id" target="_blank" rel="noopener"><div class="build-meta"><span>03 / WAQF</span><span>LEADING ↗</span></div><h3>Amal Produktif</h3><p>Productive waqf institution focused on durable social and economic impact.</p><small>Institutional role · not a personal venture</small></a>
-        <a href="https://ani.or.id" target="_blank" rel="noopener"><div class="build-meta"><span>04 / ECOSYSTEM</span><span>SERVING ↗</span></div><h3>ANI × FWP</h3><p>Innovation and collaboration infrastructure for Indonesia's nazhir ecosystem.</p><small>Association · forum · public service</small></a>
+    <section class="section shell" id="pillars">
+      <div class="section-head">
+        <p class="kicker">01 · OPERATING PILLARS</p>
+        <h2>One life. Four pillars.</h2>
+        <p>Strict contractual and institutional separation—commercial variance never touches endowment principal.</p>
       </div>
-    </div></section>
+      <div class="pillars">
+        <article class="pillar-card card-spot">
+          <div class="card-meta"><span>01 / ONE-PERSON COMPANY</span><a href="https://saif.co.id" target="_blank" rel="noopener">SAIF ↗</a></div>
+          <h3>SAIF</h3>
+          <p class="role-tag">Founder &amp; Principal Operator</p>
+          <p>AI-native One-Person Company &amp; Managed Agentic App Store (<em>SAIF Personal, Research, Radar, Operations</em>) governed by a <strong>10-Gate Commercialization Filter</strong> (<code>Readiness ≠ Traction</code>). Powered by pure-Rust <code>saif-agent</code>, <code>edge-anything</code>, <code>waflare</code>, and <code>FlareRoute</code>.</p>
+        </article>
+
+        <article class="pillar-card card-spot">
+          <div class="card-meta"><span>02 / WAQF &amp; REAL SECTOR</span><a href="https://amalproduktif.or.id" target="_blank" rel="noopener">AMAL PRODUKTIF ↗</a></div>
+          <h3>Amal Produktif × PT PIB</h3>
+          <p class="role-tag">CEO &amp; President Director (CWC)</p>
+          <p>BWI-licensed National Cash Waqf Nazhir (<code>STBPN 3.3.00386</code>; 242+ programs, 250K+ beneficiaries, audited SROI <code>1.95x–5.14x</code>) paired with PT Produktif Indonesia Berdaya (<em>Nautera, ProduktifFarm, Wakaffiliate, ProduktifLabs</em>) under <strong>3-Layer Islamic Blended Finance</strong>.</p>
+        </article>
+
+        <article class="pillar-card card-spot">
+          <div class="card-meta"><span>03 / NATIONAL ECOSYSTEM</span><a href="https://ani.or.id" target="_blank" rel="noopener">ANI × FWP ↗</a></div>
+          <h3>ANI 2025–2030 × FWP</h3>
+          <p class="role-tag">Head of Innovation</p>
+          <p>Driving <strong>Smart Nazhir Ecosystem 2030</strong> (<code>nazhir.id</code>), open-source PSAK 412/112 &amp; LSP BWI (<code>SS.001–SS.010</code>) Odoo ERP standards, the <strong>WAQF Prophetic Management Framework</strong>, and public cryptographic ledgers with Forum Wakaf Produktif (<code>fwp.or.id</code>).</p>
+        </article>
+
+        <article class="pillar-card card-spot">
+          <div class="card-meta"><span>04 / QUANT &amp; OPEN SOURCE</span><a href="https://github.com/ridloabelian" target="_blank" rel="noopener">GITHUB ↗</a></div>
+          <h3>SAIF Group × GitHub</h3>
+          <p class="role-tag">CTA · Creator &amp; Curator</p>
+          <p>DES/ISSI Sharia-screened algorithmic investing (<code>0.5%–1.0%</code> risk caps), offline BM25/macro/Pine Script v6 Risk OS, <strong>8 "Stack Nol Rupiah" Kitab</strong>, and <strong>12 Curated Star Lists (1,018★)</strong> powering Indonesian builders.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section surface-band" id="ecosystem">
+      <div class="shell">
+        <div class="section-head">
+          <p class="kicker">02 · FEATURED ECOSYSTEMS</p>
+          <h2>Production code in the wild.</h2>
+          <p>Pure-Rust runtimes, Cloudflare edge infrastructure, Sharia/NPO Odoo 18–20 suites, zero-riba Web3 vaults, and quantitative risk engines.</p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter ecosystem projects by category">
+          <button type="button" class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All Systems · <span class="filter-count">12</span></button>
+          <button type="button" class="filter-btn" data-filter="agentic" role="tab" aria-selected="false">Agentic &amp; Edge</button>
+          <button type="button" class="filter-btn" data-filter="erp" role="tab" aria-selected="false">Waqf &amp; Sharia ERP</button>
+          <button type="button" class="filter-btn" data-filter="web3" role="tab" aria-selected="false">Fiqh of Code &amp; Web3</button>
+          <button type="button" class="filter-btn" data-filter="quant" role="tab" aria-selected="false">Quant &amp; Risk OS</button>
+          <button type="button" class="filter-btn" data-filter="playbooks" role="tab" aria-selected="false">Standards &amp; Rp0 Stack</button>
+        </div>
+
+        <div class="repo-grid" id="repo-grid">
+          <article class="repo-card card-spot" data-category="agentic">
+            <div class="card-meta"><span>AGENTIC RUNTIME</span><span class="status-pill emerald">SAIF CORE</span></div>
+            <h3><a href="https://saif.co.id" target="_blank" rel="noopener">saif-agent <span>↗</span></a></h3>
+            <p>100% pure-Rust 17-crate autonomous self-improving AI agent (<code>ratatui</code> TUI, <code>axum</code> + WASM dashboard, Tauri v2 desktop, SQLite FTS5 v3) with golden <code>.jsonl</code> behavioral parity with <code>hermes-agent</code>.</p>
+            <div class="chips"><span>Rust</span><span>Tauri v2</span><span>Ratatui</span><span>SQLite FTS5</span></div>
+          </article>
+
+          <article class="repo-card card-spot" data-category="agentic">
+            <div class="card-meta"><span>EDGE MIGRATION</span><span class="status-pill">CLI · MCP · SKILLS</span></div>
+            <h3><a href="https://github.com/ridloabelian/edge-anything" target="_blank" rel="noopener">edge-anything <span>↗</span></a></h3>
+            <p>Agentic backend-to-Cloudflare-edge migration and behavioral parity engine targeting Workers, D1, KV, R2, Queues, and Containers.</p>
+            <div class="chips"><span>TypeScript</span><span>Cloudflare</span><span>MCP</span></div>
+          </article>
+
+          <article class="repo-card card-spot" data-category="agentic">
+            <div class="card-meta"><span>WHATSAPP EDGE OS</span><span class="status-pill">28-TOOL MCP</span></div>
+            <h3><a href="https://github.com/ridloabelian/waflare" target="_blank" rel="noopener">waflare <span>↗</span></a></h3>
+            <p>All-in-one Cloudflare Workers &amp; WhatsApp OS unifying 27 open-source patterns: Dual-Mode MCP Server, self-hosted CRM, SQL/RAG, Whisper/TTS voice, and Plexi E2EE key transparency.</p>
+            <div class="chips"><span>TypeScript</span><span>Workers</span><span>Whisper/TTS</span></div>
+          </article>
+
+          <article class="repo-card card-spot" data-category="agentic">
+            <div class="card-meta"><span>EDGE AI GATEWAY</span><span class="status-pill emerald">$0 LOCK</span></div>
+            <h3><a href="https://ridlo.id/projects/flareroute-edge-ai-gateway-token-optimizer" target="_blank" rel="noopener">FlareRoute &amp; BansosRouter <span>↗</span></a></h3>
+            <p>100% Cloudflare Workers + D1 + KV multi-protocol AI gateway with 19 routing strategies, 3-layer per-model KV lockouts, 10-layer token compression, and streaming AES-256-GCM PII vault.</p>
+            <div class="chips"><span>Workers + D1/KV</span><span>10-Layer Compression</span><span>SSE</span></div>
+          </article>
+
+          <article class="repo-card card-spot" data-category="agentic">
+            <div class="card-meta"><span>MULTIMODAL PIPELINE</span><span class="status-pill">0PX OVERLAP QA</span></div>
+            <h3><a href="https://github.com/ridloabelian/yt-playbook-extractor" target="_blank" rel="noopener">yt-playbook &amp; Content Studio <span>↗</span></a></h3>
+            <p>Multimodal YouTube/podcast-to-playbook extractor via Gemini <code>file_uri</code> paired with an autonomous 8-stage 9:16 video pipeline using VoiceStudio TTS, Whisper auto-retake, and FFmpeg.</p>
+            <div class="chips"><span>Python</span><span>Gemini</span><span>Whisper</span><span>FFmpeg</span></div>
+          </article>
+
+          <article class="repo-card card-spot" data-category="erp">
+            <div class="card-meta"><span>SHARIA &amp; NPO ERP</span><span class="status-pill emerald">PSAK 412 / 109</span></div>
+            <h3><a href="https://github.com/ridloabelian/waqf-odoo-modules" target="_blank" rel="noopener">Waqf, Zakat &amp; LKS Odoo Suite <span>↗</span></a></h3>
+            <p>OCA-standard Odoo 18/19 modules for Nazhir Wakaf (PSAK 412/112, AIW/APAIW, 10 LSP BWI schemes), LAZ Zakat (PSAK 109, 8 Asnaf, SiMBA), and LKS (ISAK 35), with 1-click <code>npo-odoo-docker</code>.</p>
+            <div class="chips"><span>Python</span><span>Odoo 18/19</span><span>PostgreSQL 17</span></div>
+          </article>
+
+          <article class="repo-card card-spot" data-category="erp">
+            <div class="card-meta"><span>ERP AI COPILOT</span><span class="status-pill">ODOO 20 · ALT+A</span></div>
+            <h3><a href="https://github.com/ridloabelian/odoo-ai-copilot" target="_blank" rel="noopener">odoo-ai-copilot <span>↗</span></a></h3>
+            <p>Context-aware Systray &amp; Slide-Over AI Copilot embedded on every Odoo 20 page, reading active view state and executing real ORM tool calls strictly within the user's ACLs.</p>
+            <div class="chips"><span>Python</span><span>Odoo 20 AI</span><span>ORM Tooling</span></div>
+          </article>
+
+          <article class="repo-card card-spot" data-category="web3">
+            <div class="card-meta"><span>FIQH OF CODE</span><span class="status-pill gold">LA YUFTI</span></div>
+            <h3><a href="https://ridlo.id/projects/openmuamalah-neuro-symbolic-sharia-compliance" target="_blank" rel="noopener">OpenMuamalah <span>↗</span></a></h3>
+            <p>Neuro-symbolic Fiqh Muamalah compliance engine enforcing <em>La Yufti</em> guardrails, Fatwa DSN-MUI &amp; KHES AST linting, <em>Ta'widh</em> vs <em>Gharamah</em> segregation, and local UU PDP PII scrubbing.</p>
+            <div class="chips"><span>TypeScript</span><span>Symbolic AST</span><span>DSN-MUI / KHES</span></div>
+          </article>
+
+          <article class="repo-card card-spot" data-category="web3">
+            <div class="card-meta"><span>HALAL WEB3 &amp; LEDGERS</span><span class="status-pill gold">ZERO RIBA</span></div>
+            <h3><a href="https://github.com/ridloabelian/waqf-dao" target="_blank" rel="noopener">waqf-dao, BarakahVault &amp; waqf-chain <span>↗</span></a></h3>
+            <p>Ethereum L2 Institutional Waqf DAO (AAOIFI SS 60, Digital Hisbah, Odoo 20 Merkle Oracle), zero-riba ERC-4626 <em>Musyarakah/Ujrah</em> vaults, and immutable hash-chained waqf ledgers.</p>
+            <div class="chips"><span>Solidity</span><span>Foundry</span><span>Next.js</span><span>Viem</span></div>
+          </article>
+
+          <article class="repo-card card-spot" data-category="quant">
+            <div class="card-meta"><span>QUANT INTELLIGENCE</span><span class="status-pill">OFFLINE BM25</span></div>
+            <h3><a href="https://github.com/ridloabelian/trading-sop-rag" target="_blank" rel="noopener">trading-sop-rag &amp; macro-crash-radar <span>↗</span></a></h3>
+            <p>Offline-first Okapi BM25 pre-trade 18-rule SOP auditor over 199 structured video extractions alongside an intermarket crash anomaly monitor (<code>US10Y</code>/BOJ unwind, K-Shape divergence).</p>
+            <div class="chips"><span>Python</span><span>Okapi BM25</span><span>Macro Tail Risk</span></div>
+          </article>
+
+          <article class="repo-card card-spot" data-category="quant">
+            <div class="card-meta"><span>EXECUTION &amp; RISK OS</span><span class="status-pill">0.5%–1.0% CAP</span></div>
+            <h3><a href="https://github.com/ridloabelian/lambung-kapal-risk-os" target="_blank" rel="noopener">lambung-kapal, fx44 &amp; stingray <span>↗</span></a></h3>
+            <p>Zero-dependency equal-risk lot sizer &amp; ABC drawdown recovery OS, 44-pair <code>&gt;=200</code>-trade event-driven backtest lab, and TradingView Pine Script v6 Harmonic PRZ/SMC execution HUD.</p>
+            <div class="chips"><span>JavaScript</span><span>Python</span><span>Pine Script v6</span></div>
+          </article>
+
+          <article class="repo-card card-spot" data-category="playbooks">
+            <div class="card-meta"><span>STANDARDS &amp; STACK RP0</span><span class="status-pill emerald">V1.2 · 8 KITAB</span></div>
+            <h3><a href="https://ridlo.id/waqf-framework" target="_blank" rel="noopener">WAQF Framework, AxiomOS &amp; Stack Rp0 <span>↗</span></a></h3>
+            <p>2D Prophetic Management Cycle (<em>Wijhah–'Azam–Qiyam–Fahs × SAFT</em>) replacing PDCA/OKR, First-Principles Company OS, and 8 zero-cost cloud Kitab (<code>awesome-rp0-id</code>) + <code>awesome-one-person-company</code>.</p>
+            <div class="chips"><span>WAQF v1.2</span><span>AxiomOS</span><span>awesome-rp0-id</span></div>
+          </article>
+        </div>
+
+        <div class="stack-strip card-spot">
+          <div class="stack-info">
+            <span class="kicker">CORE STACK &amp; CURATED RESEARCH</span>
+            <p><code>Rust</code> · <code>Python</code> · <code>TypeScript</code> · <code>Solidity</code> · <code>Pine Script v6</code> · <code>Odoo 18–20</code> · <code>Axum</code> · <code>Hono</code> · <code>Tauri v2</code> · <code>Ratatui</code> · <code>Cloudflare Workers / D1 / KV / R2</code> · <code>PostgreSQL 17</code> · <code>Foundry</code></p>
+          </div>
+          <div class="stack-links">
+            <a class="button secondary" href="https://github.com/ridloabelian?tab=stars" target="_blank" rel="noopener">12 Star Lists · 1,018★ <span>↗</span></a>
+            <a class="button ghost" href="https://github.com/ridloabelian/ridloabelian/blob/main/cv.md" target="_blank" rel="noopener">Full CV / Resume ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="section shell" id="system">
-      <div class="section-head"><p class="kicker">03 · AGENTIC COMPANY LAB</p><h2>Automation with accountability.</h2><p>Agents execute. Humans own consequential decisions.</p></div>
-      <div class="pipeline" role="list" aria-label="Agentic workflow">
-        <div role="listitem"><span>01</span><strong>Research</strong><small>Evidence, market, context</small></div><i>→</i>
-        <div role="listitem"><span>02</span><strong>Blueprint</strong><small>Scope, contract, guardrails</small></div><i>→</i>
-        <div role="listitem"><span>03</span><strong>Agent</strong><small>Tools, skills, execution</small></div><i>→</i>
-        <div role="listitem" class="approval"><span>04</span><strong>Human approval</strong><small>Money, data, public actions</small></div><i>→</i>
-        <div role="listitem"><span>05</span><strong>Outcome</strong><small>Verified business value</small></div>
+      <div class="section-head">
+        <p class="kicker">03 · SYSTEM ARCHITECTURE</p>
+        <h2>Closed loops over clever prompts.</h2>
+        <p>Stochastic models wrapped in deterministic validation, physical OS sandboxes, and accountable human gates.</p>
       </div>
+
+      <div class="pipeline" role="list" aria-label="Agentic loop engineering workflow">
+        <div class="pipe-step" role="listitem"><span>01</span><strong>Observe</strong><small>Ground truth: Git, ORM, D1, DOM</small></div>
+        <i aria-hidden="true">→</i>
+        <div class="pipe-step" role="listitem"><span>02</span><strong>Validate</strong><small>AST linter, pytest, $0 ledger diff</small></div>
+        <i aria-hidden="true">→</i>
+        <div class="pipe-step" role="listitem"><span>03</span><strong>Checkpoint</strong><small>SQLite FTS5, D1, LLM Wiki</small></div>
+        <i aria-hidden="true">→</i>
+        <div class="pipe-step approval" role="listitem"><span>04</span><strong>Approval Gate</strong><small>La Yufti, DPS, capital &amp; prod DB</small></div>
+        <i aria-hidden="true">→</i>
+        <div class="pipe-step" role="listitem"><span>05</span><strong>Compound</strong><small>Manual → Skill → Cron → Audit</small></div>
+      </div>
+
       <div class="system-grid">
-        <div><span>CONTROL PLANE</span><h3>Agent Factory</h3><p>Blueprint-driven provisioning. Least privilege. Tenant isolation. Auditable handoff.</p></div>
-        <div><span>REVENUE</span><h3>Business Workflows</h3><p>Lead handling, customer service, campaigns, and reporting—measured by outcomes.</p></div>
-        <div><span>INTELLIGENCE</span><h3>Second Brain</h3><p>Raw sources become linked concepts, decisions, reusable skills, and safer systems.</p></div>
+        <article class="system-card card-spot">
+          <span>HARDWARE TOPOLOGY</span>
+          <h3>Sovereign Multi-Device Mesh</h3>
+          <p>Apple Silicon <strong>MacBook Pro M4 Pro</strong> + <strong>Mac Mini M4</strong> (local <code>Gemma 4</code> &amp; Whisper/TTS) + hardened <strong>GMKTec Linux</strong> (<code>systemd</code> YAGNI daemons, <code>apctl</code> 8-repo SSOT, 9-layer healthcheck &amp; PG restore drills) over encrypted WireGuard.</p>
+        </article>
+
+        <article class="system-card card-spot">
+          <span>CAPITAL GOVERNANCE</span>
+          <h3>3-Layer Islamic Blended Finance</h3>
+          <p><strong>Layer 1 ZIS</strong> absorbs social de-risking; <strong>Layer 2 Cash Waqf (<em>Hifz al-Ashl</em>)</strong> stays strictly in principal-protected Sukuk/CWLS; <strong>Layer 3 PT PIB Equity</strong> absorbs real-sector operational variance.</p>
+        </article>
+
+        <article class="system-card card-spot">
+          <span>DUAL-INTERFACE CONTEXT</span>
+          <h3>Karpathy LLM Wiki × ridlo.id</h3>
+          <p>Raw sources synthesized into contradiction-linted Obsidian notes and Cloudflare D1, served simultaneously to humans (editorial UI) and AI agents (<code>/llms.txt</code>, <code>.md</code>, <code>/api/brain.json</code>).</p>
+        </article>
       </div>
     </section>
 
-    <section class="section log-wrap"><div class="shell log-grid">
-      <div class="section-head light"><p class="kicker">04 · SHIPPING LOG</p><h2>Learning in public.<br>Building in private.</h2><a class="text-link" href="/brain/">Explore the graph →</a></div>
-      <ol class="log">
-        <li><time>24 JUL 2026</time><span>Mapped manager-agent provisioning into a safe Agent Factory pattern.</span><b>RESEARCH</b></li>
-        <li><time>24 JUL 2026</time><span>Studied productized AI company offers for SAIF commercial packaging.</span><b>STRATEGY</b></li>
-        <li><time>23 JUL 2026</time><span>Audited Cloudflare Workers Paid utilization across active systems.</span><b>INFRA</b></li>
-        <li><time>23 JUL 2026</time><span>Evaluated managed sandbox hosting for isolated agents.</span><b>ARCHITECTURE</b></li>
-      </ol>
-    </div></section>
+    <section class="section surface-band" id="now">
+      <div class="shell now-grid">
+        <div class="now-panel">
+          <div class="section-head compact">
+            <p class="kicker">04 · /NOW &amp; FOCUS SHIELD · NOV 2026</p>
+            <h2>What I am shipping right now.</h2>
+            <p>Active execution across Bandung, Apple Silicon M4, GMKTec Linux, and Cloudflare Edge.</p>
+          </div>
+          <ul class="focus-list">
+            <li><strong>SAIF 10-Gate Filter &amp; <code>saif-agent</code></strong><span>Enforcing <code>Readiness ≠ Traction</code> across 80+ historical repos; scaling pure-Rust parity and revenue-verified managed products.</span></li>
+            <li><strong>Odoo 18–20 Sharia ERP &amp; OpenMuamalah</strong><span>PSAK 412/109 Nazhir &amp; LAZ automation paired with neuro-symbolic <em>La Yufti</em> contract linting and UU PDP PII scrubbing.</span></li>
+            <li><strong>Edge Parity &amp; Quant Risk Engines</strong><span>Operating <code>edge-anything</code>, <code>waflare</code>, <code>FlareRoute</code>, and offline BM25/macro pre-trade risk SOPs at near-$0 idle burn.</span></li>
+            <li><strong>WAQF Prophetic Management Standard</strong><span>Rolling out <code>v1.2</code> 1-page execution canvases, the 2-day executive curriculum, and the 7-chapter manuscript.</span></li>
+          </ul>
+          <div class="now-actions">
+            <a class="text-link" href="https://ridlo.id/now" target="_blank" rel="noopener">Read full /now on ridlo.id ↗</a>
+            <a class="text-link muted-link" href="https://ridlo.id/about" target="_blank" rel="noopener">Read /about ↗</a>
+          </div>
+        </div>
 
-    <section class="principles shell section">
-      <p class="kicker">05 · PRINCIPLES</p>
-      <blockquote>“Build what is useful.<br><em>Compound what is good.</em>”</blockquote>
-      <div><span>Halal first.</span><span>First principles.</span><span>Revenue before vanity.</span><span>Human accountability.</span><span>Own the critical path.</span><span>Systems that compound.</span></div>
+        <div class="stream-panel">
+          <div class="stream-header">
+            <span class="kicker">LATEST ESSAYS &amp; ATOMIC NOTES</span>
+            <a class="text-link" href="https://ridlo.id" target="_blank" rel="noopener">Explore all on ridlo.id ↗</a>
+          </div>
+          <ol class="log" id="brain-stream">
+            <li>
+              <a href="https://ridlo.id/notes/sirah-empirical-management-hijrah-khandaq-fathu-makkah" target="_blank" rel="noopener">
+                <time>ZK-040</time>
+                <span>Empirical Sirah Management: WBS at Khandaq, Madinah Market, Fathu Makkah &amp; 2-Day Executive Curriculum</span>
+                <b>EVERGREEN</b>
+              </a>
+            </li>
+            <li>
+              <a href="https://ridlo.id/posts/waqf-prophetic-management-cycle-beyond-pdca-poac-okr" target="_blank" rel="noopener">
+                <time>ESSAY</time>
+                <span>Beyond PDCA, POAC &amp; OKR: The WAQF Prophetic Management Cycle (Wijhah, 'Azam, Qiyam, Fahs)</span>
+                <b>FRAMEWORK</b>
+              </a>
+            </li>
+            <li>
+              <a href="https://ridlo.id/posts/islamic-blended-finance-sroi-real-sector-waqf" target="_blank" rel="noopener">
+                <time>ESSAY</time>
+                <span>Islamic Blended Finance &amp; SROI: Layering Zakat, Cash Waqf, and Real-Sector Equity Without Mixing Contracts</span>
+                <b>WAQF FINANCE</b>
+              </a>
+            </li>
+            <li>
+              <a href="https://ridlo.id/posts/flareroute-edge-ai-gateway-10-layer-token-compression" target="_blank" rel="noopener">
+                <time>ESSAY</time>
+                <span>Engineering FlareRoute: 19 Routing Strategies, 3-Layer Self-Healing, and 10-Layer Token Compression</span>
+                <b>EDGE INFRA</b>
+              </a>
+            </li>
+            <li>
+              <a href="https://ridlo.id/posts/agentic-loop-engineering-15-levels-autonomy" target="_blank" rel="noopener">
+                <time>ESSAY</time>
+                <span>Prompt Engineering Is Dead: Agentic Loop Engineering, the Anti-To-Do List, and 15 Levels of Autonomy</span>
+                <b>AGENTIC LOOP</b>
+              </a>
+            </li>
+            <li>
+              <a href="https://ridlo.id/posts/openmuamalah-neuro-symbolic-sharia-compliance-la-yufti" target="_blank" rel="noopener">
+                <time>ESSAY</time>
+                <span>OpenMuamalah &amp; Fiqh of Code: Why Islamic Finance Needs Neuro-Symbolic Rule-as-Code, Not AI Muftis</span>
+                <b>FIQH OF CODE</b>
+              </a>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="principles shell section" id="principles">
+      <p class="kicker">05 · OPERATING PRINCIPLES · 8-PILLAR AXIS</p>
+      <blockquote>“Waqf is not just an asset.<br><em>It is a legacy of civilization.</em>”</blockquote>
+      <div class="principles-grid">
+        <div class="principle-cell card-spot"><strong>01 · Halal &amp; Zero-Riba First</strong><span>No riba, gharar, maysir, or extractive platform rent mechanics.</span></div>
+        <div class="principle-cell card-spot"><strong>02 · Hifz al-Ashl Stewardship</strong><span>Protect endowment principal in CWLS/Sukuk; isolate commercial risk.</span></div>
+        <div class="principle-cell card-spot"><strong>03 · First Principles &amp; Idiot Index</strong><span>Question every requirement, delete bloat, accelerate, automate last.</span></div>
+        <div class="principle-cell card-spot"><strong>04 · La Yufti Human Governance</strong><span>Agents execute &amp; lint deterministically; humans and DPS own decisions.</span></div>
+        <div class="principle-cell card-spot"><strong>05 · Readiness ≠ Traction</strong><span>Enforce the 10-Gate productization filter over vanity repo heartbeats.</span></div>
+        <div class="principle-cell card-spot"><strong>06 · 5-Min Blocks &amp; 6h+ Recovery</strong><span>Defend One-Day-One-Context deep work and sustainable circadian cadence.</span></div>
+      </div>
     </section>
   </main>
 
-  <footer class="footer shell"><div><strong>RIDLO ABELIAN</strong><span>Founder · Builder · Operator</span></div><div class="footer-links"><a href="https://github.com/ridloabelian">GitHub</a><a href="https://x.com/ridloabelian">X</a><a href="https://www.linkedin.com/in/ridloabelian/">LinkedIn</a><a href="mailto:hello@ridlo.id">Email</a><a href="/lab/activity/">Lab</a></div><small>© 2026 · Built in Indonesia</small></footer>
+  <footer class="footer shell">
+    <div class="footer-brand">
+      <strong>RIDLO ABELIAN</strong>
+      <span>S.T. · M.Si. · CWC · CTA — Bandung, Indonesia</span>
+    </div>
+    <div class="footer-links">
+      <a href="https://ridlo.id" target="_blank" rel="noopener">ridlo.id</a>
+      <a href="/brain/">Brain Graph</a>
+      <a href="https://github.com/ridloabelian" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/ridloabelian?tab=stars" target="_blank" rel="noopener">Star Lists</a>
+      <a href="https://saif.co.id" target="_blank" rel="noopener">SAIF</a>
+      <a href="https://amalproduktif.or.id" target="_blank" rel="noopener">Amal Produktif</a>
+      <a href="https://www.linkedin.com/in/ridloabelian/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://x.com/ridloabelian" target="_blank" rel="noopener">X</a>
+      <a href="mailto:hello@ridlo.id">Email</a>
+      <a href="/lab/activity/">Activity Lab</a>
+    </div>
+    <small>© 2026 Ridlo Abelian · Serverless-first · Agent-operated · Human-governed · Halal-first</small>
+  </footer>
 </body>
 </html>
