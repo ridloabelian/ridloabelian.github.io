@@ -45,6 +45,14 @@
     { slug: 'axiomos-company-os', label: 'AxiomOS', type: 'venture', desc: 'First-Principles Work & Company OS with Idiot Index Lab, 5-Min Time Blocking, DRI Micro-ERP, and Walk-Out Engine.', url: 'https://ridlo.id/projects/axiomos-company-os' },
     { slug: 'stack-nol-rupiah-bansosrouter', label: 'Stack Nol Rupiah', type: 'venture', desc: '5 Zero-Cost Cloud Playbooks + BansosRouter ($0 Lock AI Gateway) for Indonesian builders.', url: 'https://ridlo.id/projects/stack-nol-rupiah-bansosrouter' },
     { slug: 'saif-group-investments', label: 'SAIF Group (CTA Quant)', type: 'venture', desc: 'Quantitative DES/ISSI Sharia equity screening with strict 0.5%–1.0% risk caps and offline BM25/macro OS.', url: 'https://ridlo.id/projects/saif-group-investments' },
+    { slug: 'saif-agent', label: 'saif-agent (Rust)', type: 'venture', desc: '17-crate pure-Rust autonomous AI agent (ratatui TUI, axum + WASM dashboard, Tauri v2, SQLite FTS5 v3).', url: 'https://github.com/ridloabelian/saif-agent' },
+    { slug: 'ghadhul-bashar', label: 'ghadhul-bashar', type: 'venture', desc: '100% on-device surgical AI gaze-protection browser extension powered by WebGPU/WASM ONNX.', url: 'https://ridloabelian.github.io/ghadhul-bashar/' },
+    { slug: 'agent-spend-kit', label: 'agent-spend-kit', type: 'venture', desc: 'Self-hosted budget controller, virtual-card policy engine & receipt reconciliation ledger for agents.', url: 'https://github.com/ridloabelian/agent-spend-kit' },
+    { slug: 'agent-undo', label: 'agent-undo', type: 'venture', desc: 'Open-source transactional firewall, MCP proxy, and undo/grace-period safety layer for AI agents.', url: 'https://github.com/ridloabelian/agent-undo' },
+    { slug: 'mcp-ssh-server', label: 'mcp-ssh-server (Go)', type: 'venture', desc: 'Zero-agent multi-host SSH & SFTP MCP server in Go with Bash AST policy engine & ProxyJump.', url: 'https://github.com/ridloabelian/mcp-ssh-server' },
+    { slug: 'edge-pulse', label: 'edge-pulse', type: 'venture', desc: '100% free-tier multi-edge server & HTTP uptime monitor on Cloudflare Workers/D1, Vercel/Deno + Turso.', url: 'https://edge-pulse.ridloabelian.workers.dev' },
+    { slug: 'nazhir-reach', label: 'nazhir-reach', type: 'venture', desc: 'Sharia-compliant campaign distribution, wakif retention flywheel & PSAK 412/109 attribution suite.', url: 'https://github.com/ridloabelian/nazhir-reach' },
+    { slug: 'tabligh-os', label: 'tabligh-os', type: 'venture', desc: 'Agentic omnichannel content distribution, repurposing & human-governed publishing OS.', url: 'https://github.com/ridloabelian/tabligh-os' },
 
     { slug: 'waqf-prophetic-management-cycle-beyond-pdca-poac-okr', label: 'Essay: Beyond PDCA & OKR', type: 'essay', desc: 'How the WAQF Prophetic Management Cycle translates classical tafsir & Sirah into 4 corporate instruments.', url: 'https://ridlo.id/posts/waqf-prophetic-management-cycle-beyond-pdca-poac-okr', markdownUrl: 'https://ridlo.id/posts/waqf-prophetic-management-cycle-beyond-pdca-poac-okr.md' },
     { slug: 'islamic-blended-finance-sroi-real-sector-waqf', label: 'Essay: Islamic Blended Finance', type: 'essay', desc: 'Layering ZIS grants, CWLS Cash Waqf (Hifz al-Ashl), and PT PIB real-sector equity without mixing contracts.', url: 'https://ridlo.id/posts/islamic-blended-finance-sroi-real-sector-waqf', markdownUrl: 'https://ridlo.id/posts/islamic-blended-finance-sroi-real-sector-waqf.md' },
@@ -90,6 +98,17 @@
     ['agentic-loop-engineering-15-levels-autonomy', 'ai-agent-security-red-teaming-kontrol-fisik'],
     ['waqf-prophetic-management-cycle-beyond-pdca-poac-okr', 'sirah-empirical-management-hijrah-khandaq-fathu-makkah'],
     ['saif-group-investments', 'first-principles-thinking-fakta-dasar'],
+    ['saif-scalable-agentic-infrastructure-factory', 'saif-agent'],
+    ['saif-agent', 'agent-spend-kit'],
+    ['saif-agent', 'agent-undo'],
+    ['saif-agent', 'mcp-ssh-server'],
+    ['agent-spend-kit', 'ai-agent-security-red-teaming-kontrol-fisik'],
+    ['agent-undo', 'ai-agent-security-red-teaming-kontrol-fisik'],
+    ['flareroute-edge-ai-gateway-token-optimizer', 'edge-pulse'],
+    ['amal-produktif-ecosystem', 'nazhir-reach'],
+    ['waqf-odoo-erp-agentic-workflow', 'nazhir-reach'],
+    ['saif-scalable-agentic-infrastructure-factory', 'tabligh-os'],
+    ['prophetic-leadership-8-pillars-best-leader-best-manager', 'ghadhul-bashar'],
   ];
 
   let nodes = [];
