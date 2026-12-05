@@ -9,7 +9,13 @@
   const jumpSearch = document.querySelector('#jump-search');
   const repoSearch = document.querySelector('#repo-search');
   const starSearch = document.querySelector('#star-search');
+  const starEmpty = document.querySelector('#star-empty');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let redrawHeroCanvas = null;
+
+  function isSafeHttpsUrl(url) {
+    return typeof url === 'string' && url.startsWith('https://');
+  }
 
   function syncThemeImages(theme) {
     document.querySelectorAll('img.theme-img').forEach((img) => {
@@ -37,6 +43,7 @@
     if (metaTheme) metaTheme.content = next === 'light' ? '#fafafa' : '#09090b';
     if (themeToggle) themeToggle.setAttribute('aria-pressed', String(next === 'light'));
     syncThemeImages(next);
+    if (redrawHeroCanvas) redrawHeroCanvas();
   }
 
   if (themeToggle) {
@@ -165,6 +172,13 @@
   let activeCat = 'all';
   let liveOnly = false;
 
+  function syncToggleGroupsLabel() {
+    if (!toggleGroupsBtn) return;
+    const visibleGroups = Array.from(document.querySelectorAll('#directory-groups .dir-group:not([hidden])'));
+    const anyOpen = visibleGroups.some((g) => g.open);
+    toggleGroupsBtn.textContent = anyOpen ? 'Collapse All' : 'Expand All';
+  }
+
   function applyDirectoryFilters() {
     const query = (repoSearch?.value || '').trim().toLowerCase();
     const groups = Array.from(document.querySelectorAll('#directory-groups .dir-group'));
@@ -190,13 +204,15 @@
       }
       const countBadge = group.querySelector('.group-count');
       if (countBadge) {
-        countBadge.textContent = `${groupVisible} ${groupVisible === 1 ? 'repo' : 'repos'}`;
+        const unit = group.dataset.group === 'islamic' ? ['system', 'systems'] : ['repo', 'repos'];
+        countBadge.textContent = `${groupVisible} ${groupVisible === 1 ? unit[0] : unit[1]}`;
       }
       totalVisible += groupVisible;
     });
 
     if (visibleCountEl) visibleCountEl.textContent = `${totalVisible} shown`;
     if (dirEmpty) dirEmpty.hidden = totalVisible > 0;
+    syncToggleGroupsLabel();
   }
 
   filterButtons.forEach((btn) => {
@@ -228,9 +244,13 @@
       groups.forEach((g) => {
         g.open = !anyOpen;
       });
-      toggleGroupsBtn.textContent = anyOpen ? 'Expand All' : 'Collapse All';
+      syncToggleGroupsLabel();
     });
   }
+
+  document.querySelectorAll('#directory-groups .dir-group').forEach((g) => {
+    g.addEventListener('toggle', syncToggleGroupsLabel);
+  });
 
   if (resetDirBtn) {
     resetDirBtn.addEventListener('click', () => {
@@ -247,50 +267,110 @@
     });
   }
 
+  // Hugging Face Open AI Lab filtering (search + kind tabs)
+  const hfSearch = document.querySelector('#hf-search');
+  const hfFilterButtons = Array.from(document.querySelectorAll('.hf-filter-btn'));
+  const hfVisibleCountEl = document.querySelector('#hf-visible-count');
+  const hfEmpty = document.querySelector('#hf-empty');
+  const resetHfBtn = document.querySelector('#reset-hf-filter');
+  let activeHfKind = 'all';
+
+  function applyHfFilters() {
+    const query = (hfSearch?.value || '').trim().toLowerCase();
+    const cards = Array.from(document.querySelectorAll('#hf-grid .hf-card'));
+    let visible = 0;
+
+    cards.forEach((card) => {
+      const kindOk = activeHfKind === 'all' || card.dataset.hfKind === activeHfKind;
+      const hay = `${card.dataset.hfId || ''} ${card.dataset.tags || ''} ${card.textContent || ''}`.toLowerCase();
+      const searchOk = !query || hay.includes(query);
+      const show = kindOk && searchOk;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+
+    if (hfVisibleCountEl) hfVisibleCountEl.textContent = `${visible} shown`;
+    if (hfEmpty) hfEmpty.hidden = visible > 0;
+  }
+
+  hfFilterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeHfKind = btn.dataset.hfKind || 'all';
+      hfFilterButtons.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      applyHfFilters();
+    });
+  });
+
+  if (hfSearch) hfSearch.addEventListener('input', applyHfFilters);
+
+  if (resetHfBtn) {
+    resetHfBtn.addEventListener('click', () => {
+      activeHfKind = 'all';
+      if (hfSearch) hfSearch.value = '';
+      hfFilterButtons.forEach((b) => {
+        const on = b.dataset.hfKind === 'all';
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      applyHfFilters();
+    });
+  }
+
   // Star Lists quick filter
   if (starSearch) {
     starSearch.addEventListener('input', () => {
       const q = starSearch.value.trim().toLowerCase();
+      let visible = 0;
       document.querySelectorAll('#stars-grid .star-card').forEach((card) => {
-        card.hidden = Boolean(q && !(card.textContent || '').toLowerCase().includes(q));
+        const hide = Boolean(q && !(card.textContent || '').toLowerCase().includes(q));
+        card.hidden = hide;
+        if (!hide) visible += 1;
       });
+      if (starEmpty) starEmpty.hidden = visible > 0;
     });
   }
 
-  // Hero Graph Canvas (18 real @ridloabelian repos & orgs)
+  // Hero Graph Canvas (20 real @ridloabelian repos, orgs, and HF AI Lab hubs)
   const canvas = document.querySelector('#hero-graph');
   if (canvas) {
     const ctx = canvas.getContext('2d');
     const nodesDef = [
-      { label: '@ridloabelian', kind: 'venture', r: 6.5 },
-      { label: 'saif-agent', kind: 'infra', r: 5.5 },
-      { label: 'edge-anything', kind: 'infra', r: 5 },
-      { label: 'waflare', kind: 'infra', r: 5.2 },
-      { label: 'ghadhul-bashar', kind: 'sharia', r: 5 },
-      { label: 'agent-spend-kit', kind: 'infra', r: 4.6 },
-      { label: 'mcp-ssh-server', kind: 'infra', r: 4.6 },
-      { label: 'waqf-dao', kind: 'sharia', r: 5.2 },
-      { label: 'waqf-odoo-modules', kind: 'venture', r: 5 },
-      { label: '@amalproduktif', kind: 'venture', r: 5 },
-      { label: '@ANI', kind: 'venture', r: 4.8 },
-      { label: 'trading-sop-rag', kind: 'note', r: 4.6 },
-      { label: 'awesome-rp0-id', kind: 'note', r: 4.6 },
-      { label: 'ridlo.id', kind: 'venture', r: 5.5 },
-      { label: 'odoo-ai-copilot', kind: 'venture', r: 4.4 },
-      { label: 'agent-undo', kind: 'infra', r: 4.4 },
-      { label: 'warm-crm', kind: 'note', r: 4.3 },
-      { label: 'lambung-kapal', kind: 'note', r: 4.3 },
+      { label: '@ridloabelian', kind: 'venture', r: 6.5, href: 'https://github.com/ridloabelian' },
+      { label: 'saif-agent', kind: 'infra', r: 5.4, href: 'https://github.com/ridloabelian/saif-agent' },
+      { label: 'saif-bot', kind: 'infra', r: 5.1, href: 'https://github.com/ridloabelian/saif-bot' },
+      { label: 'edge-anything', kind: 'infra', r: 5.0, href: 'https://github.com/ridloabelian/edge-anything' },
+      { label: 'waflare', kind: 'infra', r: 5.2, href: 'https://ridlo.id/waflare' },
+      { label: 'ghadhul-bashar', kind: 'sharia', r: 5.1, href: 'https://ridloabelian.github.io/ghadhul-bashar/' },
+      { label: 'dalil-guard', kind: 'sharia', r: 5.1, href: 'https://github.com/ridloabelian/dalil-guard' },
+      { label: 'quran.uno', kind: 'sharia', r: 5.2, href: 'https://quran.uno' },
+      { label: 'HF AI Lab', kind: 'hf', r: 5.6, href: '#ai-lab' },
+      { label: 'agent-spend-kit', kind: 'infra', r: 4.5, href: 'https://github.com/ridloabelian/agent-spend-kit' },
+      { label: 'mcp-ssh-server', kind: 'infra', r: 4.5, href: 'https://github.com/ridloabelian/mcp-ssh-server' },
+      { label: 'waqf-dao', kind: 'sharia', r: 5.1, href: 'https://waqf-dao-explorer.pages.dev' },
+      { label: 'waqf-odoo', kind: 'venture', r: 4.9, href: 'https://github.com/ridloabelian/waqf-odoo-modules' },
+      { label: '@amalproduktif', kind: 'venture', r: 4.8, href: 'https://github.com/amalproduktif' },
+      { label: '@asosiasinazhir', kind: 'venture', r: 4.7, href: 'https://github.com/asosiasinazhir' },
+      { label: 'trading-sop-rag', kind: 'note', r: 4.5, href: 'https://github.com/ridloabelian/trading-sop-rag' },
+      { label: 'awesome-rp0-id', kind: 'note', r: 4.5, href: 'https://github.com/ridloabelian/awesome-rp0-id' },
+      { label: 'ridlo.id', kind: 'venture', r: 5.5, href: 'https://ridlo.id' },
+      { label: 'fiqh-muashir', kind: 'sharia', r: 4.5, href: 'https://github.com/ridloabelian/fiqh-muashir' },
+      { label: 'agent-undo', kind: 'infra', r: 4.4, href: 'https://github.com/ridloabelian/agent-undo' },
     ];
     const links = [
-      [0, 1], [0, 2], [0, 3], [0, 4], [0, 7], [0, 8], [0, 13],
-      [1, 5], [1, 6], [1, 15], [2, 3], [2, 12], [5, 15],
-      [7, 10], [8, 9], [8, 10], [8, 14], [9, 13], [11, 17], [13, 16], [13, 12],
+      [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [0, 11], [0, 12], [0, 17],
+      [1, 2], [1, 9], [1, 10], [1, 19], [2, 10], [3, 4], [3, 16], [5, 8], [6, 8], [6, 18], [7, 8], [7, 11],
+      [8, 17], [8, 18], [9, 19], [11, 14], [12, 13], [12, 14], [13, 17], [15, 17], [16, 17],
     ];
     const palette = {
       venture: '#10b981',
       note: '#e5c158',
       infra: '#60a5fa',
       sharia: '#a78bfa',
+      hf: '#f5b942',
     };
 
     let w = 0;
@@ -330,6 +410,21 @@
 
     canvas.addEventListener('pointerleave', () => {
       hoverIdx = -1;
+    });
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const idx = points.findIndex((p) => Math.hypot(p.x - px, p.y - py) < p.r + 12);
+      if (idx < 0) return;
+      const target = points[idx].href;
+      if (!target) return;
+      if (target.startsWith('#')) {
+        document.querySelector(target)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+      } else if (isSafeHttpsUrl(target)) {
+        window.open(target, '_blank', 'noopener,noreferrer');
+      }
     });
 
     function draw() {
@@ -373,13 +468,33 @@
       if (!reduceMotion) requestAnimationFrame(draw);
     }
 
-    window.addEventListener('resize', layout);
+    redrawHeroCanvas = () => {
+      if (reduceMotion) draw();
+    };
+    window.addEventListener('resize', () => {
+      layout();
+      if (reduceMotion) draw();
+    });
     layout();
     draw();
   }
 
-  // Helper for safe fetch with timeout
-  async function fetchWithTimeout(url, ms = 6000) {
+  // Live telemetry helpers
+  const syncSources = { gh: false, hf: false, brain: false };
+  function markSynced(source) {
+    syncSources[source] = true;
+    const syncBadge = document.querySelector('#sync-badge');
+    if (!syncBadge) return;
+    const active = [];
+    if (syncSources.gh) active.push('GH');
+    if (syncSources.hf) active.push('HF');
+    if (syncSources.brain) active.push('RIDLO.ID');
+    if (active.length > 0) {
+      syncBadge.textContent = `LIVE · ${active.join(' × ')}`;
+    }
+  }
+
+  async function fetchWithTimeout(url, ms = 6500) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), ms);
     try {
@@ -391,6 +506,16 @@
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  function inferRepoCategory(repo) {
+    const text = `${repo.name || ''} ${repo.description || ''}`.toLowerCase();
+    if (/odoo|nazhir-reach/.test(text)) return 'erp';
+    if (/dalil|shamela|fiqh|turath|quran/.test(text)) return 'islamic';
+    if (/trading|macro|fx44|pinescript|lambung-kapal|shariah-brain/.test(text)) return 'quant';
+    if (/waqf-dao|waqf-chain|shariah-defi|nazhir\.id|conviq|fwp\.or\.id|warm-crm|throwaway-event/.test(text)) return 'web3';
+    if (/awesome-(rp0|cloudflare|oracle|google|supabase|telegram|huggingface|local|meta)/.test(text)) return 'rp0';
+    return 'agentic';
   }
 
   // 1. Live sync Curated Star Lists from github.com/ridloabelian README.md
@@ -425,15 +550,19 @@
       const summaryEl = document.querySelector('[data-star-summary]');
       const shortEl = document.querySelector('[data-star-short]');
       const headingEl = document.querySelector('[data-star-heading]');
+      const navStarsEl = document.querySelector('[data-nav-stars]');
       if (listsEl) listsEl.textContent = listsCount;
       if (starsEl) starsEl.textContent = `${totalStars}★`;
       if (summaryEl) summaryEl.textContent = `Star Lists · ${listsCount} Lists · ${totalStars}★`;
       if (shortEl) shortEl.textContent = `${listsCount} Star Lists (${totalStars}★)`;
       if (headingEl) headingEl.textContent = `${listsCount} Star Lists · ${totalStars}★`;
+      if (navStarsEl) navStarsEl.textContent = `${totalStars}★ Lists`;
     }
 
-    if (parsedCounts.size > 0) {
-      document.querySelectorAll('#stars-grid .star-card').forEach((card) => {
+    const starsGrid = document.querySelector('#stars-grid');
+    if (starsGrid && parsedCounts.size > 0) {
+      const cards = Array.from(starsGrid.querySelectorAll('.star-card'));
+      cards.forEach((card) => {
         const slug = card.dataset.listSlug;
         if (slug && parsedCounts.has(slug)) {
           const count = parsedCounts.get(slug);
@@ -442,6 +571,12 @@
           card.style.setProperty('--bar-pct', `${Math.max(5, Math.round((count / maxCount) * 100))}%`);
         }
       });
+      cards.sort((a, b) => {
+        const ca = parsedCounts.get(a.dataset.listSlug) ?? 0;
+        const cb = parsedCounts.get(b.dataset.listSlug) ?? 0;
+        return cb - ca;
+      });
+      starsGrid.append(...cards);
     }
   }
 
@@ -452,32 +587,35 @@
       fetchWithTimeout('https://api.github.com/users/ridloabelian/repos?per_page=100&sort=pushed'),
     ]);
 
+    let publicTotal = null;
     if (userRes) {
       const user = await userRes.json();
       const repoCountEl = document.querySelector('[data-gh="repos"]');
-      if (repoCountEl && typeof user.public_repos === 'number') {
-        repoCountEl.textContent = String(user.public_repos);
+      if (typeof user.public_repos === 'number') {
+        publicTotal = user.public_repos;
+        if (repoCountEl) repoCountEl.textContent = String(publicTotal);
       }
+      markSynced('gh');
     }
 
     if (!reposRes) return;
     const repos = await reposRes.json();
     if (!Array.isArray(repos)) return;
+    markSynced('gh');
 
     const active = repos.filter((r) => !r.fork && !r.archived);
     const summaryEl = document.querySelector('#gh-repo-summary');
     if (summaryEl) {
-      summaryEl.textContent = `${active.length} ACTIVE · ${repos.length} PUBLIC`;
+      summaryEl.textContent = `${active.length} ACTIVE · ${publicTotal ?? repos.length} PUBLIC`;
     }
 
-    // Populate recent pushes list safely
     const pushList = document.querySelector('#recent-pushes');
     if (pushList && active.length > 0) {
       pushList.replaceChildren(
         ...active.slice(0, 5).map((repo) => {
           const li = document.createElement('li');
           const a = document.createElement('a');
-          a.href = typeof repo.html_url === 'string' && repo.html_url.startsWith('https://') ? repo.html_url : '#';
+          a.href = isSafeHttpsUrl(repo.html_url) ? repo.html_url : '#';
           a.target = '_blank';
           a.rel = 'noopener';
 
@@ -496,7 +634,6 @@
       );
     }
 
-    // Update language bar & legend dynamically
     const langCounts = new Map();
     active.forEach((r) => {
       if (!r.language) return;
@@ -543,7 +680,6 @@
       );
     }
 
-    // Enrich existing directory items with star badges & append newly shipped public repos
     const known = new Set();
     document.querySelectorAll('#directory-groups .dir-item').forEach((card) => {
       if (card.dataset.repo) known.add(card.dataset.repo);
@@ -593,22 +729,22 @@
       extraRepos.forEach((r) => {
         const card = document.createElement('article');
         card.className = 'dir-item card-spot';
-        card.dataset.cat = 'agentic';
+        card.dataset.cat = inferRepoCategory(r);
         card.dataset.repo = r.name;
-        card.dataset.live = r.homepage ? 'true' : 'false';
+        card.dataset.live = isSafeHttpsUrl(r.homepage) ? 'true' : 'false';
         card.dataset.tags = `${r.language || ''} ${r.description || ''}`;
 
         const top = document.createElement('div');
         top.className = 'dir-top';
         const link = document.createElement('a');
-        link.href = typeof r.html_url === 'string' && r.html_url.startsWith('https://') ? r.html_url : '#';
+        link.href = isSafeHttpsUrl(r.html_url) ? r.html_url : '#';
         link.target = '_blank';
         link.rel = 'noopener';
         link.textContent = `${r.name} ↗`;
 
         const badges = document.createElement('div');
         badges.className = 'dir-badges';
-        if (r.homepage && r.homepage.startsWith('https://')) {
+        if (isSafeHttpsUrl(r.homepage)) {
           const live = document.createElement('a');
           live.className = 'live-tag';
           live.href = r.homepage;
@@ -631,15 +767,27 @@
 
       details.append(summary, grid);
       groupsRoot.appendChild(details);
+
+      const totalDirCount = document.querySelectorAll('#directory-groups .dir-item').length;
+      const allBtn = document.querySelector('[data-all-count]');
+      const navRepos = document.querySelector('[data-nav-repos]');
+      if (allBtn) allBtn.textContent = `All · ${totalDirCount}`;
+      if (navRepos) navRepos.textContent = `${totalDirCount} Systems`;
+
       applyDirectoryFilters();
     }
   }
 
-  // 3. Live sync Second Brain counts & latest syntheses from ridlo.id
+  // 3. Shared fetch for ridlo.id/api/brain.json (used by Second Brain Bridge & HF AI Lab)
+  const brainDataPromise = fetchWithTimeout('https://ridlo.id/api/brain.json')
+    .then((res) => (res ? res.json() : null))
+    .catch(() => null);
+
   async function syncSecondBrain() {
-    const res = await fetchWithTimeout('https://ridlo.id/api/brain.json');
-    if (!res) return;
-    const data = await res.json();
+    const data = await brainDataPromise;
+    if (!data) return;
+    markSynced('brain');
+
     const stats = data.stats || {};
     const statMap = {
       notes: stats.atomicNotes,
@@ -654,9 +802,6 @@
         });
       }
     });
-
-    const syncBadge = document.querySelector('#sync-badge');
-    if (syncBadge) syncBadge.textContent = 'LIVE · GITHUB × RIDLO.ID';
 
     const streamEl = document.querySelector('#brain-stream');
     const kg = data.knowledgeGraph || {};
@@ -683,7 +828,7 @@
         });
       });
 
-      const valid = items.filter((it) => typeof it.url === 'string' && it.url.startsWith('https://'));
+      const valid = items.filter((it) => isSafeHttpsUrl(it.url));
       if (valid.length >= 3) {
         streamEl.replaceChildren(
           ...valid.map((item) => {
@@ -709,7 +854,167 @@
     }
   }
 
+  function createDynamicHfCard(item, kind, meta) {
+    const id = item.id;
+    const slug = id.split('/').slice(1).join('/') || id;
+    const hubUrl = isSafeHttpsUrl(meta?.hubUrl)
+      ? meta.hubUrl
+      : kind === 'model'
+        ? `https://huggingface.co/${id}`
+        : `https://huggingface.co/${kind}s/${id}`;
+
+    const card = document.createElement('article');
+    card.className = 'hf-card card-spot';
+    card.dataset.hfKind = kind;
+    card.dataset.hfId = id;
+    card.dataset.tags = `${kind} ${(item.tags || []).join(' ')} ${meta?.shortDescription || ''}`;
+
+    const top = document.createElement('div');
+    top.className = 'hf-card-top';
+    const kindBadge = document.createElement('span');
+    kindBadge.className = `hf-kind-badge ${kind}`;
+    kindBadge.textContent = kind === 'space' ? '$0 STATIC SPACE' : kind.toUpperCase();
+    top.appendChild(kindBadge);
+
+    if (kind === 'space') {
+      const liveTag = document.createElement('span');
+      liveTag.className = 'live-tag';
+      liveTag.textContent = 'Running ↗';
+      top.appendChild(liveTag);
+    } else if (typeof item.downloads === 'number' && item.downloads > 0) {
+      const dl = document.createElement('span');
+      dl.className = 'stack-tag hf-dl';
+      dl.dataset.hfDl = '';
+      dl.textContent = `↓ ${item.downloads}`;
+      top.appendChild(dl);
+    }
+
+    const h3 = document.createElement('h3');
+    const titleLink = document.createElement('a');
+    titleLink.href = hubUrl;
+    titleLink.target = '_blank';
+    titleLink.rel = 'noopener';
+    titleLink.textContent = `${meta?.title || slug} ↗`;
+    h3.appendChild(titleLink);
+
+    const metric = document.createElement('span');
+    metric.className = 'hf-metric';
+    metric.textContent = meta?.metricLabel || item.pipeline_tag || item.sdk || 'Open Artifact';
+
+    const desc = document.createElement('p');
+    desc.textContent =
+      meta?.shortDescription ||
+      item.cardData?.short_description ||
+      `Open ${kind} on Hugging Face (@ridloabelian).`;
+
+    const foot = document.createElement('div');
+    foot.className = 'hf-card-foot';
+    const footLink = document.createElement('a');
+    footLink.href = hubUrl;
+    footLink.target = '_blank';
+    footLink.rel = 'noopener';
+    footLink.textContent = kind === 'space' ? 'Open Space ↗' : kind === 'dataset' ? 'Dataset Viewer ↗' : 'Model Card ↗';
+    foot.appendChild(footLink);
+
+    card.append(top, h3, metric, desc, foot);
+    return card;
+  }
+
+  // 4. Live sync Hugging Face Open AI Lab (models, datasets, spaces + brain.json enrichment)
+  async function syncHuggingFaceLab() {
+    const [modelsRes, datasetsRes, spacesRes, brainData] = await Promise.all([
+      fetchWithTimeout('https://huggingface.co/api/models?author=ridloabelian'),
+      fetchWithTimeout('https://huggingface.co/api/datasets?author=ridloabelian'),
+      fetchWithTimeout('https://huggingface.co/api/spaces?author=ridloabelian'),
+      brainDataPromise,
+    ]);
+
+    if (!modelsRes && !datasetsRes && !spacesRes) return;
+    markSynced('hf');
+
+    const [models, datasets, spaces] = await Promise.all([
+      modelsRes ? modelsRes.json().catch(() => []) : Promise.resolve([]),
+      datasetsRes ? datasetsRes.json().catch(() => []) : Promise.resolve([]),
+      spacesRes ? spacesRes.json().catch(() => []) : Promise.resolve([]),
+    ]);
+
+    const metaMap = new Map();
+    const hub = brainData?.huggingFaceHub || {};
+    [
+      ['model', hub.models],
+      ['dataset', hub.datasets],
+      ['space', hub.spaces],
+    ].forEach(([kind, list]) => {
+      if (!Array.isArray(list)) return;
+      list.forEach((entry) => {
+        if (entry?.id) metaMap.set(`${kind}:${entry.id}`, entry);
+      });
+    });
+
+    const hfGrid = document.querySelector('#hf-grid');
+    const existingKeys = new Set();
+    document.querySelectorAll('#hf-grid .hf-card').forEach((card) => {
+      if (card.dataset.hfKind && card.dataset.hfId) {
+        existingKeys.add(`${card.dataset.hfKind}:${card.dataset.hfId}`);
+      }
+    });
+
+    const groups = [
+      ['model', Array.isArray(models) ? models : []],
+      ['dataset', Array.isArray(datasets) ? datasets : []],
+      ['space', Array.isArray(spaces) ? spaces : []],
+    ];
+
+    groups.forEach(([kind, list]) => {
+      list.forEach((item) => {
+        if (!item?.id || item.private) return;
+        const key = `${kind}:${item.id}`;
+        const existingCard = Array.from(document.querySelectorAll('#hf-grid .hf-card')).find(
+          (c) => c.dataset.hfKind === kind && c.dataset.hfId === item.id
+        );
+        if (existingCard) {
+          if (typeof item.downloads === 'number' && item.downloads > 0) {
+            const dlEl = existingCard.querySelector('[data-hf-dl]');
+            if (dlEl) dlEl.textContent = `↓ ${item.downloads}`;
+          }
+        } else if (hfGrid && !existingKeys.has(key)) {
+          existingKeys.add(key);
+          hfGrid.appendChild(createDynamicHfCard(item, kind, metaMap.get(key)));
+        }
+      });
+    });
+
+    const allCards = Array.from(document.querySelectorAll('#hf-grid .hf-card'));
+    const totalCount = allCards.length;
+    const modelCount = allCards.filter((c) => c.dataset.hfKind === 'model').length;
+    const datasetCount = allCards.filter((c) => c.dataset.hfKind === 'dataset').length;
+    const spaceCount = allCards.filter((c) => c.dataset.hfKind === 'space').length;
+
+    const totalEl = document.querySelector('[data-hf="total"]');
+    const summaryEl = document.querySelector('[data-hf-summary]');
+    const headingEl = document.querySelector('[data-hf-heading]');
+    const navHfEl = document.querySelector('[data-nav-hf]');
+    if (totalEl) totalEl.textContent = String(totalCount);
+    if (summaryEl) summaryEl.textContent = `🤗 AI Lab · ${totalCount} HF Repos`;
+    if (headingEl) headingEl.textContent = `${totalCount} Open-Weight Artifacts.`;
+    if (navHfEl) navHfEl.textContent = `${totalCount} AI Lab`;
+
+    const tabLabels = {
+      all: `All · ${totalCount}`,
+      model: `🧠 Edge Models · ${modelCount}`,
+      dataset: `📊 Datasets · ${datasetCount}`,
+      space: `⚡ $0 Spaces · ${spaceCount}`,
+    };
+    hfFilterButtons.forEach((btn) => {
+      const k = btn.dataset.hfKind;
+      if (k && tabLabels[k]) btn.textContent = tabLabels[k];
+    });
+
+    applyHfFilters();
+  }
+
   syncStarListsFromReadme();
   syncGitHubApi();
   syncSecondBrain();
+  syncHuggingFaceLab();
 })();

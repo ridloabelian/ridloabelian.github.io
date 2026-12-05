@@ -45,7 +45,12 @@
     { slug: 'axiomos-company-os', label: 'AxiomOS', type: 'venture', desc: 'First-Principles Work & Company OS with Idiot Index Lab, 5-Min Time Blocking, DRI Micro-ERP, and Walk-Out Engine.', url: 'https://ridlo.id/projects/axiomos-company-os' },
     { slug: 'stack-nol-rupiah-bansosrouter', label: 'Stack Nol Rupiah', type: 'venture', desc: '5 Zero-Cost Cloud Playbooks + BansosRouter ($0 Lock AI Gateway) for Indonesian builders.', url: 'https://ridlo.id/projects/stack-nol-rupiah-bansosrouter' },
     { slug: 'saif-group-investments', label: 'SAIF Group (CTA Quant)', type: 'venture', desc: 'Quantitative DES/ISSI Sharia equity screening with strict 0.5%–1.0% risk caps and offline BM25/macro OS.', url: 'https://ridlo.id/projects/saif-group-investments' },
+    { slug: 'qalam-darsnote-islamic-knowledge-suite', label: 'Islamic Knowledge Suite', type: 'venture', desc: 'Qalam, DarsNote, dalil-guard, shamela-engine, fiqh-muashir, turath-graph, and quran.uno v1.2.0.', url: 'https://ridlo.id/projects/qalam-darsnote-islamic-knowledge-suite' },
     { slug: 'saif-agent', label: 'saif-agent (Rust)', type: 'venture', desc: '17-crate pure-Rust autonomous AI agent (ratatui TUI, axum + WASM dashboard, Tauri v2, SQLite FTS5 v3).', url: 'https://github.com/ridloabelian/saif-agent' },
+    { slug: 'saif-bot', label: 'saif-bot (Rust Mesh)', type: 'venture', desc: 'Pure-Rust multi-harness, multi-account & Tailscale multi-node AI agent control plane with SaifGuard admission.', url: 'https://github.com/ridloabelian/saif-bot' },
+    { slug: 'dalil-guard', label: 'dalil-guard (Go)', type: 'venture', desc: 'Deterministic Islamic citation firewall & verifier in single-binary Go + zero-CGO SQLite FTS5.', url: 'https://github.com/ridloabelian/dalil-guard' },
+    { slug: 'quran.uno', label: 'quran.uno v1.2.0', type: 'venture', desc: '0-dependency dual-runtime Tahfizh suite: 604-page Mushaf, FSRS, Mutasyabihat index, Peer Tasmi & WAQF DAO Base L2.', url: 'https://quran.uno' },
+    { slug: 'zksr-web3-shariah-brain', label: 'zksr-web3-shariah-brain', type: 'venture', desc: 'Offline SQLite FTS5/BM25 Web3 Shariah Second Brain & 12-rule Shariah opportunity auditor.', url: 'https://github.com/ridloabelian/zksr-web3-shariah-brain' },
     { slug: 'ghadhul-bashar', label: 'ghadhul-bashar', type: 'venture', desc: '100% on-device surgical AI gaze-protection browser extension powered by WebGPU/WASM ONNX.', url: 'https://ridloabelian.github.io/ghadhul-bashar/' },
     { slug: 'agent-spend-kit', label: 'agent-spend-kit', type: 'venture', desc: 'Self-hosted budget controller, virtual-card policy engine & receipt reconciliation ledger for agents.', url: 'https://github.com/ridloabelian/agent-spend-kit' },
     { slug: 'agent-undo', label: 'agent-undo', type: 'venture', desc: 'Open-source transactional firewall, MCP proxy, and undo/grace-period safety layer for AI agents.', url: 'https://github.com/ridloabelian/agent-undo' },
@@ -54,16 +59,29 @@
     { slug: 'nazhir-reach', label: 'nazhir-reach', type: 'venture', desc: 'Sharia-compliant campaign distribution, wakif retention flywheel & PSAK 412/109 attribution suite.', url: 'https://github.com/ridloabelian/nazhir-reach' },
     { slug: 'tabligh-os', label: 'tabligh-os', type: 'venture', desc: 'Agentic omnichannel content distribution, repurposing & human-governed publishing OS.', url: 'https://github.com/ridloabelian/tabligh-os' },
 
+    { slug: 'hf:model:ziswaf-classifier-v2-onnx', label: 'ZISWAF Classifier v2', type: 'hf', stage: 'model', desc: 'Multilingual (ID/EN/AR) 3-head PSAK 412/409 Sharia ERP auto-coder (0.9875 F1 · 0.0000 FAR).', url: 'https://huggingface.co/ridloabelian/ziswaf-classifier-v2-onnx' },
+    { slug: 'hf:model:dalil-span-ner-onnx', label: 'Dalil Span NER (ONNX)', type: 'hf', stage: 'model', desc: 'Multilingual (ID/AR/EN) 11-label BIO Quran/Hadith/Fiqh span extractor (0.9890 F1 · 0.0000 FPR).', url: 'https://huggingface.co/ridloabelian/dalil-span-ner-onnx' },
+    { slug: 'hf:model:ghadhul-bashar-vision-onnx', label: 'Ghadhul Bashar Vision', type: 'hf', stage: 'model', desc: '2.84 MB INT8 MobileNetV4 multi-task age, modesty (0.9207 F1) & visual-domain router (0.9987 F1).', url: 'https://huggingface.co/ridloabelian/ghadhul-bashar-vision-onnx' },
+    { slug: 'hf:model:lyra-326m-instruct-onnx', label: 'Lyra-326M-Instruct Q4', type: 'hf', stage: 'model', desc: '212.12 MB 4-bit KV-cached ONNX export of Lyra-326M-Instruct for client-side WASM chat.', url: 'https://huggingface.co/ridloabelian/lyra-326m-instruct-onnx' },
+    { slug: 'hf:space:sharia-turath-onnx-playground', label: 'Sharia & Turath Space', type: 'hf', stage: 'space', desc: '4-in-1 client ONNX Runtime Web sandbox: Sharia Guard, Dalil NER, ZISWAF v2 & Turath Embed.', url: 'https://huggingface.co/spaces/ridloabelian/sharia-turath-onnx-playground', embedUrl: 'https://ridloabelian-sharia-turath-onnx-playground.static.hf.space/index.html' },
+
+    { slug: 'quran-uno-v120-tahfizh-suite-dual-runtime-zero-dependency', label: 'Essay: quran.uno v1.2.0', type: 'essay', desc: 'Mushaf 604 halaman bebas iklan/donasi, FSRS Sabaq-Sabqi-Manzil, Mutasyabihat & WAQF DAO Base L2.', url: 'https://ridlo.id/posts/quran-uno-v120-tahfizh-suite-dual-runtime-zero-dependency', markdownUrl: 'https://ridlo.id/posts/quran-uno-v120-tahfizh-suite-dual-runtime-zero-dependency.md' },
+    { slug: 'ghadhul-bashar-arsitektur-ai-on-device-pelindung-pandangan-dan-model-vision-etis', label: 'Essay: Ghadhul Bashar AI', type: 'essay', desc: 'Surgical Masking, Kaskade Adaptif & Model Vision Terlatih Etis 100% On-Device.', url: 'https://ridlo.id/posts/ghadhul-bashar-arsitektur-ai-on-device-pelindung-pandangan-dan-model-vision-etis', markdownUrl: 'https://ridlo.id/posts/ghadhul-bashar-arsitektur-ai-on-device-pelindung-pandangan-dan-model-vision-etis.md' },
+    { slug: 'benchmark-ai-coding-agent-control-plane-open-source-linux-headless', label: 'Essay: Agent Control Planes', type: 'essay', desc: 'Peta & Benchmark 27+ AI Coding Agent Control Plane Open-Source di Linux Headless: Rust vs Go vs Bun vs Node.', url: 'https://ridlo.id/posts/benchmark-ai-coding-agent-control-plane-open-source-linux-headless', markdownUrl: 'https://ridlo.id/posts/benchmark-ai-coding-agent-control-plane-open-source-linux-headless.md' },
     { slug: 'waqf-prophetic-management-cycle-beyond-pdca-poac-okr', label: 'Essay: Beyond PDCA & OKR', type: 'essay', desc: 'How the WAQF Prophetic Management Cycle translates classical tafsir & Sirah into 4 corporate instruments.', url: 'https://ridlo.id/posts/waqf-prophetic-management-cycle-beyond-pdca-poac-okr', markdownUrl: 'https://ridlo.id/posts/waqf-prophetic-management-cycle-beyond-pdca-poac-okr.md' },
     { slug: 'islamic-blended-finance-sroi-real-sector-waqf', label: 'Essay: Islamic Blended Finance', type: 'essay', desc: 'Layering ZIS grants, CWLS Cash Waqf (Hifz al-Ashl), and PT PIB real-sector equity without mixing contracts.', url: 'https://ridlo.id/posts/islamic-blended-finance-sroi-real-sector-waqf', markdownUrl: 'https://ridlo.id/posts/islamic-blended-finance-sroi-real-sector-waqf.md' },
     { slug: 'flareroute-edge-ai-gateway-10-layer-token-compression', label: 'Essay: FlareRoute Edge Gateway', type: 'essay', desc: '19 routing strategies, 3-layer per-model KV lockouts, and 10-layer lossless JSON compression on Workers.', url: 'https://ridlo.id/posts/flareroute-edge-ai-gateway-10-layer-token-compression', markdownUrl: 'https://ridlo.id/posts/flareroute-edge-ai-gateway-10-layer-token-compression.md' },
     { slug: 'agentic-loop-engineering-15-levels-autonomy', label: 'Essay: Agentic Loop Engineering', type: 'essay', desc: 'Observation -> Validation -> State -> Stop Rule + Approval Gate across 15 levels of bare-metal autonomy.', url: 'https://ridlo.id/posts/agentic-loop-engineering-15-levels-autonomy', markdownUrl: 'https://ridlo.id/posts/agentic-loop-engineering-15-levels-autonomy.md' },
 
+    { slug: 'audit-forensik-10-arketipe-hook-short-form-bias-survivorship-dan-dominasi-talking-head', label: 'ZK-086 Short-Form Hooks', type: 'note', noteId: 'ZK-086', stage: 'seedling', desc: 'Audit Forensik 10 Arketipe Hook Short-Form (Volume Dec 2026): Bias Survivorship & Dominasi Talking Head.', url: 'https://ridlo.id/notes/audit-forensik-10-arketipe-hook-short-form-bias-survivorship-dan-dominasi-talking-head', markdownUrl: 'https://ridlo.id/notes/audit-forensik-10-arketipe-hook-short-form-bias-survivorship-dan-dominasi-talking-head.md' },
+    { slug: 'kalibrasi-guardrail-syariah-zero-false-refusal-vs-abliterasi-llm-lokal', label: 'ZK-074 Sharia Guardrails', type: 'note', noteId: 'ZK-074', stage: 'seedling', desc: 'Kalibrasi Guardrail Syariah & Zero False Refusal vs Abliterasi LLM Lokal.', url: 'https://ridlo.id/notes/kalibrasi-guardrail-syariah-zero-false-refusal-vs-abliterasi-llm-lokal', markdownUrl: 'https://ridlo.id/notes/kalibrasi-guardrail-syariah-zero-false-refusal-vs-abliterasi-llm-lokal.md' },
+    { slug: 'agentic-local-ai-installer-sizing-supply-chain-hygiene', label: 'ZK-048 Local AI Sizing', type: 'note', noteId: 'ZK-048', stage: 'seedling', desc: 'Sizing Memori Konservatif, Verifikasi Air-Gap & Supply-Chain Hygiene untuk AI Lokal Offline.', url: 'https://ridlo.id/notes/agentic-local-ai-installer-sizing-supply-chain-hygiene', markdownUrl: 'https://ridlo.id/notes/agentic-local-ai-installer-sizing-supply-chain-hygiene.md' },
     { slug: 'sirah-empirical-management-hijrah-khandaq-fathu-makkah', label: 'ZK-040 Empirical Sirah', type: 'note', noteId: 'ZK-040', stage: 'evergreen', desc: 'Six Sirah milestones mapped to Wijhah–Azam–Qiyam–Fahs + 2-Day Executive Curriculum.', url: 'https://ridlo.id/notes/sirah-empirical-management-hijrah-khandaq-fathu-makkah', markdownUrl: 'https://ridlo.id/notes/sirah-empirical-management-hijrah-khandaq-fathu-makkah.md' },
     { slug: 'waqf-prophetic-management-cycle-wijhah-azam-qiyam-fahs', label: 'ZK-035 WAQF Cycle', type: 'note', noteId: 'ZK-035', stage: 'evergreen', desc: 'Tahbisul Ashl philosophy & Corporate Waqf solving Goals Gone Wild.', url: 'https://ridlo.id/notes/waqf-prophetic-management-cycle-wijhah-azam-qiyam-fahs', markdownUrl: 'https://ridlo.id/notes/waqf-prophetic-management-cycle-wijhah-azam-qiyam-fahs.md' },
     { slug: 'prophetic-leadership-8-pillars-best-leader-best-manager', label: 'ZK-033 8-Pillar Leadership', type: 'note', noteId: 'ZK-033', stage: 'evergreen', desc: 'Best Leader (Ridlo/SAFT) ⊕ Best Manager (Abelian) across 8 life & institutional pillars.', url: 'https://ridlo.id/notes/prophetic-leadership-8-pillars-best-leader-best-manager', markdownUrl: 'https://ridlo.id/notes/prophetic-leadership-8-pillars-best-leader-best-manager.md' },
     { slug: 'ten-gate-open-source-commercialization-filter', label: 'ZK-032 10-Gate Filter', type: 'note', noteId: 'ZK-032', stage: 'evergreen', desc: 'GitHub stars measure awareness, not PMF—10 gates before packaging any OSS repo in SAIF.', url: 'https://ridlo.id/notes/ten-gate-open-source-commercialization-filter', markdownUrl: 'https://ridlo.id/notes/ten-gate-open-source-commercialization-filter.md' },
     { slug: 'islamic-blended-finance-hifz-al-ashl', label: 'ZK-026 3-Layer Blended Finance', type: 'note', noteId: 'ZK-026', stage: 'evergreen', desc: 'Never expose retail Cash Waqf principal to uninsured biological or startup risk.', url: 'https://ridlo.id/notes/islamic-blended-finance-hifz-al-ashl', markdownUrl: 'https://ridlo.id/notes/islamic-blended-finance-hifz-al-ashl.md' },
+    { slug: 'adalah-dhabith-oracle-digital-hisbah', label: 'ZK-025 Digital Hisbah Oracle', type: 'note', noteId: 'ZK-025', stage: 'budding', desc: 'Menerapkan verifikasi sanad Adalah & Dhabith pada oracle data dan Web3 RWA.', url: 'https://ridlo.id/notes/adalah-dhabith-oracle-digital-hisbah', markdownUrl: 'https://ridlo.id/notes/adalah-dhabith-oracle-digital-hisbah.md' },
     { slug: 'neo-pasar-madinah-la-kharaja-counter-institution', label: 'ZK-024 Neo-Pasar Madinah', type: 'note', noteId: 'ZK-024', stage: 'evergreen', desc: 'Break extractive platform rent-seeking with rent-free Manakhah counter-institutions & Hisbah.', url: 'https://ridlo.id/notes/neo-pasar-madinah-la-kharaja-counter-institution', markdownUrl: 'https://ridlo.id/notes/neo-pasar-madinah-la-kharaja-counter-institution.md' },
     { slug: 'la-yufti-neuro-symbolic-fiqh-of-code', label: 'ZK-023 La Yufti Fiqh of Code', type: 'note', noteId: 'ZK-023', stage: 'evergreen', desc: 'AI must never act as a Mufti; pair UU PDP scrubbing with deterministic Fatwa DSN-MUI/KHES AST linters.', url: 'https://ridlo.id/notes/la-yufti-neuro-symbolic-fiqh-of-code', markdownUrl: 'https://ridlo.id/notes/la-yufti-neuro-symbolic-fiqh-of-code.md' },
     { slug: 'karpathy-llm-wiki-compounding-knowledge', label: 'ZK-021 Karpathy LLM Wiki', type: 'note', noteId: 'ZK-021', stage: 'evergreen', desc: 'Compile raw sources into a continually maintained, cross-linked Markdown wiki over stateless RAG.', url: 'https://ridlo.id/notes/karpathy-llm-wiki-compounding-knowledge', markdownUrl: 'https://ridlo.id/notes/karpathy-llm-wiki-compounding-knowledge.md' },
@@ -78,37 +96,57 @@
     ['saif-scalable-agentic-infrastructure-factory', 'flareroute-edge-ai-gateway-token-optimizer'],
     ['saif-scalable-agentic-infrastructure-factory', 'hermes-multi-device-sovereign-agent-mesh'],
     ['saif-scalable-agentic-infrastructure-factory', 'agentic-loop-engineering-over-prompting'],
+    ['saif-scalable-agentic-infrastructure-factory', 'saif-agent'],
+    ['saif-scalable-agentic-infrastructure-factory', 'saif-bot'],
+    ['saif-scalable-agentic-infrastructure-factory', 'tabligh-os'],
+    ['saif-agent', 'saif-bot'],
+    ['saif-agent', 'agent-spend-kit'],
+    ['saif-agent', 'agent-undo'],
+    ['saif-agent', 'mcp-ssh-server'],
+    ['saif-bot', 'benchmark-ai-coding-agent-control-plane-open-source-linux-headless'],
     ['amal-produktif-ecosystem', 'islamic-blended-finance-hifz-al-ashl'],
     ['amal-produktif-ecosystem', 'islamic-blended-finance-sroi-real-sector-waqf'],
     ['amal-produktif-ecosystem', 'waqf-odoo-erp-agentic-workflow'],
+    ['amal-produktif-ecosystem', 'nazhir-reach'],
+    ['waqf-odoo-erp-agentic-workflow', 'nazhir-reach'],
+    ['waqf-odoo-erp-agentic-workflow', 'hf:model:ziswaf-classifier-v2-onnx'],
     ['waqf-framework', 'waqf-prophetic-management-cycle-wijhah-azam-qiyam-fahs'],
     ['waqf-framework', 'waqf-prophetic-management-cycle-beyond-pdca-poac-okr'],
     ['waqf-framework', 'sirah-empirical-management-hijrah-khandaq-fathu-makkah'],
     ['waqf-framework', 'prophetic-leadership-8-pillars-best-leader-best-manager'],
     ['hermes-multi-device-sovereign-agent-mesh', 'karpathy-llm-wiki-compounding-knowledge'],
     ['hermes-multi-device-sovereign-agent-mesh', 'ai-agent-security-red-teaming-kontrol-fisik'],
+    ['hermes-multi-device-sovereign-agent-mesh', 'hf:model:lyra-326m-instruct-onnx'],
+    ['hf:model:lyra-326m-instruct-onnx', 'agentic-local-ai-installer-sizing-supply-chain-hygiene'],
     ['flareroute-edge-ai-gateway-token-optimizer', 'flareroute-edge-ai-gateway-10-layer-token-compression'],
     ['flareroute-edge-ai-gateway-token-optimizer', 'stack-nol-rupiah-bansosrouter'],
+    ['flareroute-edge-ai-gateway-token-optimizer', 'edge-pulse'],
     ['openmuamalah-neuro-symbolic-sharia-compliance', 'la-yufti-neuro-symbolic-fiqh-of-code'],
+    ['openmuamalah-neuro-symbolic-sharia-compliance', 'hf:model:dalil-span-ner-onnx'],
+    ['openmuamalah-neuro-symbolic-sharia-compliance', 'hf:model:ghadhul-bashar-vision-onnx'],
+    ['openmuamalah-neuro-symbolic-sharia-compliance', 'hf:space:sharia-turath-onnx-playground'],
+    ['qalam-darsnote-islamic-knowledge-suite', 'dalil-guard'],
+    ['qalam-darsnote-islamic-knowledge-suite', 'quran.uno'],
+    ['qalam-darsnote-islamic-knowledge-suite', 'adalah-dhabith-oracle-digital-hisbah'],
+    ['qalam-darsnote-islamic-knowledge-suite', 'hf:model:dalil-span-ner-onnx'],
+    ['quran.uno', 'quran-uno-v120-tahfizh-suite-dual-runtime-zero-dependency'],
     ['barakahvault-shariah-defi-waqf-chain', 'neo-pasar-madinah-la-kharaja-counter-institution'],
     ['barakahvault-shariah-defi-waqf-chain', 'openmuamalah-neuro-symbolic-sharia-compliance'],
+    ['barakahvault-shariah-defi-waqf-chain', 'zksr-web3-shariah-brain'],
     ['axiomos-company-os', 'five-minute-time-blocking-context-shield'],
     ['axiomos-company-os', 'first-principles-thinking-fakta-dasar'],
     ['agentic-loop-engineering-15-levels-autonomy', 'agentic-loop-engineering-over-prompting'],
     ['agentic-loop-engineering-15-levels-autonomy', 'ai-agent-security-red-teaming-kontrol-fisik'],
     ['waqf-prophetic-management-cycle-beyond-pdca-poac-okr', 'sirah-empirical-management-hijrah-khandaq-fathu-makkah'],
     ['saif-group-investments', 'first-principles-thinking-fakta-dasar'],
-    ['saif-scalable-agentic-infrastructure-factory', 'saif-agent'],
-    ['saif-agent', 'agent-spend-kit'],
-    ['saif-agent', 'agent-undo'],
-    ['saif-agent', 'mcp-ssh-server'],
     ['agent-spend-kit', 'ai-agent-security-red-teaming-kontrol-fisik'],
     ['agent-undo', 'ai-agent-security-red-teaming-kontrol-fisik'],
-    ['flareroute-edge-ai-gateway-token-optimizer', 'edge-pulse'],
-    ['amal-produktif-ecosystem', 'nazhir-reach'],
-    ['waqf-odoo-erp-agentic-workflow', 'nazhir-reach'],
-    ['saif-scalable-agentic-infrastructure-factory', 'tabligh-os'],
-    ['prophetic-leadership-8-pillars-best-leader-best-manager', 'ghadhul-bashar'],
+    ['ghadhul-bashar', 'ghadhul-bashar-arsitektur-ai-on-device-pelindung-pandangan-dan-model-vision-etis'],
+    ['ghadhul-bashar', 'hf:model:ghadhul-bashar-vision-onnx'],
+    ['hf:model:ghadhul-bashar-vision-onnx', 'kalibrasi-guardrail-syariah-zero-false-refusal-vs-abliterasi-llm-lokal'],
+    ['tabligh-os', 'audit-forensik-10-arketipe-hook-short-form-bias-survivorship-dan-dominasi-talking-head'],
+    ['hf:space:sharia-turath-onnx-playground', 'hf:model:ziswaf-classifier-v2-onnx'],
+    ['hf:space:sharia-turath-onnx-playground', 'hf:model:dalil-span-ner-onnx'],
   ];
 
   let nodes = [];
@@ -129,10 +167,25 @@
   let activeType = 'all';
   let searchQuery = '';
 
+  function isSafeHttpsUrl(url) {
+    return typeof url === 'string' && url.startsWith('https://');
+  }
+
+  function ctaLabelForUrl(url) {
+    try {
+      const host = new URL(url).hostname;
+      if (host === 'ridlo.id' || host.endsWith('.ridlo.id')) return 'Read on ridlo.id ↗';
+      if (host === 'github.com' || host.endsWith('.github.com')) return 'View on GitHub ↗';
+      if (host === 'huggingface.co' || host.endsWith('.huggingface.co')) return 'Open on Hugging Face ↗';
+    } catch {}
+    return 'Open Live App ↗';
+  }
+
   function colorFor(node) {
     const isLight = root.dataset.theme === 'light';
     if (node.type === 'venture') return isLight ? '#059669' : '#10b981';
     if (node.type === 'essay') return isLight ? '#2563eb' : '#60a5fa';
+    if (node.type === 'hf') return isLight ? '#0891b2' : '#22d3ee';
     if (node.type === 'note' && node.stage && node.stage !== 'evergreen') {
       return isLight ? '#7c3aed' : '#a78bfa';
     }
@@ -143,7 +196,7 @@
     const typeOk = activeType === 'all' || node.type === activeType;
     if (!typeOk) return false;
     if (!searchQuery) return true;
-    const hay = `${node.label} ${node.noteId || ''} ${node.desc} ${node.slug}`.toLowerCase();
+    const hay = `${node.label} ${node.title || ''} ${node.noteId || ''} ${node.desc} ${node.slug}`.toLowerCase();
     return hay.includes(searchQuery);
   }
 
@@ -172,7 +225,7 @@
         y: cy + Math.sin(angle) * spread * ring,
         vx: 0,
         vy: 0,
-        r: item.type === 'venture' ? 9 : item.type === 'essay' ? 7 : 5.5,
+        r: item.type === 'venture' ? 9 : item.type === 'essay' ? 7 : item.type === 'hf' ? 6.5 : 5.5,
       };
     });
 
@@ -216,7 +269,8 @@
     selectedNode = node;
     const tagPrefix = node.noteId ? `${node.noteId} · ` : '';
     const stageText = node.stage ? ` (${node.stage.toUpperCase()})` : '';
-    detailType.textContent = `${tagPrefix}${node.type.toUpperCase()}${stageText}`;
+    const typeLabel = node.type === 'hf' ? 'HF AI LAB' : node.type.toUpperCase();
+    detailType.textContent = `${tagPrefix}${typeLabel}${stageText}`;
     detailTitle.textContent = node.title || node.label;
     detailDesc.textContent = node.desc || '';
 
@@ -241,16 +295,25 @@
     });
 
     detailActions.replaceChildren();
-    if (typeof node.url === 'string' && node.url.startsWith('https://')) {
+    if (isSafeHttpsUrl(node.url)) {
       const readLink = document.createElement('a');
       readLink.className = 'action-link';
       readLink.href = node.url;
       readLink.target = '_blank';
       readLink.rel = 'noopener';
-      readLink.textContent = 'Read on ridlo.id ↗';
+      readLink.textContent = ctaLabelForUrl(node.url);
       detailActions.appendChild(readLink);
     }
-    if (typeof node.markdownUrl === 'string' && node.markdownUrl.startsWith('https://')) {
+    if (isSafeHttpsUrl(node.embedUrl)) {
+      const appLink = document.createElement('a');
+      appLink.className = 'action-link secondary';
+      appLink.href = node.embedUrl;
+      appLink.target = '_blank';
+      appLink.rel = 'noopener';
+      appLink.textContent = 'Launch Static App ↗';
+      detailActions.appendChild(appLink);
+    }
+    if (isSafeHttpsUrl(node.markdownUrl)) {
       const mdLink = document.createElement('a');
       mdLink.className = 'action-link secondary';
       mdLink.href = node.markdownUrl;
@@ -352,7 +415,10 @@
         ctx.stroke();
       }
 
-      if ((visible && (n.type === 'venture' || isFocus || scale > 1.25)) || (searchQuery && visible)) {
+      if (
+        (visible && (n.type === 'venture' || isFocus || activeType !== 'all' || scale > 1.2)) ||
+        (searchQuery && visible)
+      ) {
         ctx.font = `${isFocus ? 600 : 500} ${10.5 / Math.max(0.85, Math.min(scale, 1.3))}px "Geist Mono", monospace`;
         ctx.fillStyle = isLight ? '#18181b' : '#e4e4e7';
         ctx.fillText(n.label, n.x + n.r + 6, n.y + 3.5);
@@ -428,6 +494,20 @@
     selectedNode = null;
   });
 
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      detail.classList.remove('open');
+      selectedNode = null;
+      return;
+    }
+    const tag = document.activeElement?.tagName;
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+    if (e.key === '/' && !isTyping && searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+    }
+  });
+
   document.querySelector('#zoom-in').addEventListener('click', () => zoomAt(w * 0.5, h * 0.5, 1.2));
   document.querySelector('#zoom-out').addEventListener('click', () => zoomAt(w * 0.5, h * 0.5, 0.84));
   document.querySelector('#reset').addEventListener('click', () => {
@@ -456,18 +536,19 @@
     buildGraph(nodes, edges.map(([a, b]) => [nodes[a].slug, nodes[b].slug]));
   });
 
-  // Boot with Nov 2026 fallback snapshot, then live-hydrate from ridlo.id/api/brain.json
+  // Boot with Dec 2026 fallback snapshot, then live-hydrate from ridlo.id/api/brain.json
   buildGraph(FALLBACK_NODES, FALLBACK_EDGES);
   requestAnimationFrame(render);
 
   async function syncLiveGraph() {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 6000);
+    const timer = setTimeout(() => controller.abort(), 6500);
     try {
       const res = await fetch('https://ridlo.id/api/brain.json', { signal: controller.signal });
       if (!res.ok) return;
       const data = await res.json();
       const kg = data.knowledgeGraph || {};
+      const hub = data.huggingFaceHub || {};
       const rawNodes = [];
       const rawEdges = [];
 
@@ -511,6 +592,35 @@
         });
       });
 
+      [
+        ['model', hub.models],
+        ['dataset', hub.datasets],
+        ['space', hub.spaces],
+      ].forEach(([kind, items]) => {
+        if (!Array.isArray(items)) return;
+        items.forEach((item) => {
+          if (!item?.slug) return;
+          const nodeSlug = `hf:${item.kind || kind}:${item.slug}`;
+          rawNodes.push({
+            slug: nodeSlug,
+            label: (item.title || item.slug).split('(')[0].trim().slice(0, 26),
+            title: item.title || item.slug,
+            type: 'hf',
+            stage: item.kind || kind,
+            desc: item.description || item.shortDescription || '',
+            tags: Array.isArray(item.pillars) ? item.pillars : [],
+            url: item.hubUrl,
+            embedUrl: item.embedUrl || null,
+          });
+          (item.relatedProjects || []).forEach((projSlug) => {
+            rawEdges.push([nodeSlug, projSlug]);
+          });
+          (item.relatedNotes || []).forEach((noteSlug) => {
+            rawEdges.push([nodeSlug, noteSlug]);
+          });
+        });
+      });
+
       (kg.edges || []).forEach((edge) => {
         if (edge && edge.from && edge.to) {
           rawEdges.push([edge.from, edge.to]);
@@ -538,7 +648,7 @@
         }
       }
     } catch {
-      // Keep curated Nov 2026 snapshot if offline or blocked
+      // Keep curated Dec 2026 snapshot if offline or blocked
     } finally {
       clearTimeout(timer);
     }
