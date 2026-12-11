@@ -1,191 +1,505 @@
 (() => {
-  const root = document.documentElement;
-  const header = document.querySelector('#site-header');
-  const themeToggle = document.querySelector('#theme-toggle');
-  const menuToggle = document.querySelector('#menu-toggle');
-  const primaryNav = document.querySelector('#primary-nav');
-  const scrollProgress = document.querySelector('#scroll-progress');
-  const copyBtn = document.querySelector('#copy-llms');
-  const jumpSearch = document.querySelector('#jump-search');
-  const repoSearch = document.querySelector('#repo-search');
-  const starSearch = document.querySelector('#star-search');
-  const starEmpty = document.querySelector('#star-empty');
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let redrawHeroCanvas = null;
+  'use strict';
 
-  function isSafeHttpsUrl(url) {
-    return typeof url === 'string' && url.startsWith('https://');
-  }
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const qsa = (s, r) => Array.from((r || document).querySelectorAll(s));
 
-  function syncThemeImages(theme) {
-    document.querySelectorAll('img.theme-img').forEach((img) => {
-      const target = theme === 'light' ? img.dataset.lightSrc : img.dataset.darkSrc;
-      if (target && img.getAttribute('src') !== target) {
-        img.setAttribute('src', target);
-      }
-    });
-  }
-
-  document.querySelectorAll('img.theme-img').forEach((img) => {
-    img.addEventListener('error', () => {
-      const box = img.closest('.gh-card, .snake-card');
-      if (box) box.classList.add('img-fallback');
-    });
-  });
-
-  function applyTheme(theme) {
-    const next = theme === 'light' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    try {
-      localStorage.setItem('ra-theme', next);
-    } catch {}
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.content = next === 'light' ? '#fafafa' : '#09090b';
-    if (themeToggle) themeToggle.setAttribute('aria-pressed', String(next === 'light'));
-    syncThemeImages(next);
-    if (redrawHeroCanvas) redrawHeroCanvas();
-  }
-
-  if (themeToggle) {
-    applyTheme(root.dataset.theme || 'dark');
-    themeToggle.addEventListener('click', () => {
-      applyTheme(root.dataset.theme === 'light' ? 'dark' : 'light');
-    });
-  } else {
-    syncThemeImages(root.dataset.theme || 'dark');
-  }
-
-  function closeMenu() {
-    if (!header || !menuToggle) return;
-    header.classList.remove('menu-open');
-    menuToggle.setAttribute('aria-expanded', 'false');
-  }
-
-  if (header && menuToggle && primaryNav) {
-    menuToggle.addEventListener('click', () => {
-      const open = header.classList.toggle('menu-open');
-      menuToggle.setAttribute('aria-expanded', String(open));
-    });
-    primaryNav.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', closeMenu);
-    });
-  }
-
-  function focusRepoSearch() {
-    if (!repoSearch) return;
-    document.querySelector('#directory')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-    setTimeout(() => repoSearch.focus({ preventScroll: true }), 180);
-  }
-
-  if (jumpSearch) {
-    jumpSearch.addEventListener('click', focusRepoSearch);
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      closeMenu();
-      return;
-    }
-    const tag = document.activeElement?.tagName;
-    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
-    if ((e.key === '/' && !isTyping) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
-      e.preventDefault();
-      focusRepoSearch();
-    }
-  });
-
-  if (scrollProgress) {
-    const updateProgress = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      scrollProgress.style.transform = `scaleX(${ratio})`;
+  function rafThrottle(fn) {
+    let scheduled = false;
+    return () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        fn();
+      });
     };
-    updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
   }
 
-  if (!reduceMotion) {
-    let activeCard = null;
-    let rafId = 0;
-    let px = 0;
-    let py = 0;
-    document.addEventListener(
-      'pointermove',
-      (e) => {
-        const card = e.target?.closest?.('.card-spot');
-        if (!card) return;
-        activeCard = card;
-        px = e.clientX;
-        py = e.clientY;
-        if (!rafId) {
-          rafId = requestAnimationFrame(() => {
-            rafId = 0;
-            if (!activeCard) return;
-            const rect = activeCard.getBoundingClientRect();
-            activeCard.style.setProperty('--spot-x', `${Math.round(px - rect.left)}px`);
-            activeCard.style.setProperty('--spot-y', `${Math.round(py - rect.top)}px`);
-          });
-        }
+  // 1. Nav progressive blur + retracting wordmark + CTA visibility
+  const nav = document.getElementById('nav');
+  const heroEl = document.getElementById('hero');
+  const heroActions = document.querySelector('#hero .hero__actions');
+  const footerEl = document.getElementById('join');
+  let logoRetracted = false;
+  let heroPast = false;
+  let atFooter = false;
+
+  function updateLogoRetract() {
+    const next = heroPast && !atFooter;
+    if (!nav || next === logoRetracted) return;
+    logoRetracted = next;
+    nav.classList.toggle('nav--logo-retract', next);
+  }
+
+  function setHeroPast(past) {
+    if (!nav || past === heroPast) return;
+    heroPast = past;
+    nav.classList.toggle('nav--cta-visible', past);
+    updateLogoRetract();
+  }
+
+  function setAtFooter(at) {
+    if (at === atFooter) return;
+    atFooter = at;
+    updateLogoRetract();
+  }
+
+  function onNavScroll() {
+    if (!nav) return;
+    const y = window.scrollY || 0;
+    const raw = Math.min(1, y / 320);
+    const t = 1 - Math.pow(1 - raw, 2.4);
+    nav.style.setProperty('--nav-blur', `${(t * 26).toFixed(1)}px`);
+    nav.style.setProperty('--nav-bg', (t * 0.88).toFixed(3));
+    nav.style.setProperty('--nav-fade', t.toFixed(3));
+  }
+
+  window.addEventListener('scroll', rafThrottle(onNavScroll), { passive: true });
+  onNavScroll();
+
+  if (heroActions && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      (entries) => {
+        const e = entries[0];
+        if (!e) return;
+        setHeroPast(!e.isIntersecting && e.boundingClientRect.top < 0);
       },
-      { passive: true }
-    );
+      { threshold: 0 }
+    ).observe(heroActions);
   }
 
-  if (copyBtn) {
-    copyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText('curl -fsSL https://ridlo.id/llms.txt');
-        copyBtn.textContent = 'Copied ✓';
-      } catch {
-        copyBtn.textContent = 'ridlo.id/llms.txt';
-      }
-      setTimeout(() => {
-        copyBtn.textContent = 'Copy';
-      }, 1800);
+  if (footerEl && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      (entries) => {
+        const e = entries[0];
+        if (e) setAtFooter(e.isIntersecting);
+      },
+      { threshold: 0, rootMargin: '0px 0px -45% 0px' }
+    ).observe(footerEl);
+  }
+
+  // 2. Structural 12-col guide overlays
+  qsa('[data-grid-lines]').forEach((sec) => {
+    if (sec.querySelector(':scope > .section-grid')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'section-grid';
+    wrap.setAttribute('aria-hidden', 'true');
+    const frame = document.createElement('div');
+    frame.className = 'section-grid__frame';
+    for (let i = 0; i < 12; i++) {
+      const col = document.createElement('span');
+      col.className = 'section-grid__col';
+      frame.appendChild(col);
+    }
+    wrap.appendChild(frame);
+    sec.insertBefore(wrap, sec.firstChild);
+  });
+
+  // 3. Animated chevron -> arrow SVG inside .link-cta
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  qsa('.link-cta').forEach((btn) => {
+    if (btn.querySelector('.link-cta__arrow')) return;
+    const wrap = document.createElement('span');
+    wrap.className = 'link-cta__arrow';
+    wrap.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('fill', 'none');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', 'M5.5 3.5L10 8L5.5 12.5');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '1.4');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(path);
+    wrap.appendChild(svg);
+    btn.appendChild(wrap);
+  });
+
+  // 4. Load sequence & scroll reveals
+  if (reduced) {
+    nav?.classList.add('nav--logo-in');
+    heroEl?.classList.add('hero--ready');
+    qsa('.reveal, .h2, .statement').forEach((el) => el.classList.add('in-view'));
+  } else {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        nav?.classList.add('nav--logo-in');
+        setTimeout(() => heroEl?.classList.add('hero--ready'), 240);
+      });
     });
-  }
 
-  // Hero 5-line role rotator
-  const rotatorEl = document.querySelector('#role-rotator');
-  if (rotatorEl && !reduceMotion) {
-    const roles = (rotatorEl.dataset.roles || '').split('|').filter(Boolean);
-    let idx = 0;
-    if (roles.length > 1) {
-      setInterval(() => {
-        idx = (idx + 1) % roles.length;
-        rotatorEl.classList.add('fading');
-        setTimeout(() => {
-          rotatorEl.textContent = roles[idx];
-          rotatorEl.classList.remove('fading');
-        }, 200);
-      }, 3400);
+    if ('IntersectionObserver' in window) {
+      const revIo = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('in-view');
+            revIo.unobserve(e.target);
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
+      );
+      qsa('.reveal, .h2, .statement').forEach((el) => revIo.observe(el));
+    } else {
+      qsa('.reveal, .h2, .statement').forEach((el) => el.classList.add('in-view'));
     }
   }
 
-  // Repository directory filtering (search + category + live-only + collapse/expand)
-  const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
-  const liveOnlyBtn = document.querySelector('#live-only-btn');
-  const toggleGroupsBtn = document.querySelector('#toggle-groups-btn');
-  const dirEmpty = document.querySelector('#dir-empty');
-  const resetDirBtn = document.querySelector('#reset-dir-filter');
-  const visibleCountEl = document.querySelector('#dir-visible-count');
+  // 5. Ember & silver gauge scroll trigger
+  const gaugeEl = document.getElementById('scaling-gauge');
+  if (gaugeEl) {
+    if (reduced || !('IntersectionObserver' in window)) {
+      gaugeEl.classList.add('gauge--in-view');
+    } else {
+      const gIo = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            gaugeEl.classList.add('gauge--in-view');
+            gIo.disconnect();
+          }
+        },
+        { threshold: 0.2 }
+      );
+      gIo.observe(gaugeEl);
+    }
+  }
+
+  // 6. Word-by-word scroll-lit statement
+  const stmt = document.querySelector('[data-statement-scrub]');
+  if (stmt) {
+    const words = (stmt.textContent || '').trim().split(/\s+/);
+    stmt.replaceChildren();
+    const spans = words.map((w, idx) => {
+      const sp = document.createElement('span');
+      sp.className = 'statement__w';
+      sp.textContent = idx < words.length - 1 ? `${w} ` : w;
+      stmt.appendChild(sp);
+      return sp;
+    });
+
+    const updateStatement = () => {
+      if (reduced) {
+        spans.forEach((s) => s.classList.add('is-lit'));
+        return;
+      }
+      const r = stmt.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const prog = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / Math.max(220, vh * 0.55)));
+      const litCount = Math.round(prog * spans.length);
+      spans.forEach((s, i) => s.classList.toggle('is-lit', i < litCount));
+    };
+    window.addEventListener('scroll', rafThrottle(updateStatement), { passive: true });
+    updateStatement();
+  }
+
+  // 7. Interactive square-dot canvas fields (Hero wafer + Footer dot cloud)
+  function createDotField(canvas, opts) {
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    const host = canvas.parentElement;
+    const PITCH = opts.pitch || 22;
+    let dpr = 1;
+    let w = 0;
+    let h = 0;
+    let cols = 0;
+    let rows = 0;
+    let pts = [];
+    let px = -9999;
+    let py = -9999;
+    let gx = -9999;
+    let gy = -9999;
+    let hasPointer = false;
+    let inView = true;
+    const startTs = performance.now();
+
+    function hash(n) {
+      const x = Math.sin(n * 127.1 + 11.7) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    function resize() {
+      const r = host.getBoundingClientRect();
+      w = Math.max(1, r.width);
+      h = Math.max(1, r.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      cols = Math.ceil(w / PITCH) + 1;
+      rows = Math.ceil(h / PITCH) + 1;
+      const offX = Math.round((w - (cols - 1) * PITCH) / 2);
+      const offY = Math.round((h - (rows - 1) * PITCH) / 2);
+      pts = [];
+      let k = 0;
+      for (let rr = 0; rr < rows; rr++) {
+        for (let c = 0; c < cols; c++) {
+          const x = offX + c * PITCH;
+          const y = offY + rr * PITCH;
+          const gate = opts.scatter && hash(k + 91) > 0.72 - (rr / rows) * 0.1 ? 0 : 1;
+          pts.push({
+            x,
+            y,
+            gate,
+            spark: Math.pow(hash(k + 1), 2),
+            ph: hash(k + 733) * Math.PI * 2,
+            spd: 0.4 + 1.1 * hash(k + 4001),
+            heat: 0,
+            diag: (x / w + y / h) * 0.5,
+          });
+          k++;
+        }
+      }
+    }
+
+    function draw(now) {
+      if (!w || !h) return;
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const elapsed = now - startTs;
+      const sweep = reduced ? 2 : Math.min(2, elapsed / 2200);
+      const radiusSq = 210 * 210;
+      ctx.fillStyle = '#ffffff';
+
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        if (!p.gate) continue;
+        p.heat *= 0.96;
+        if (hasPointer) {
+          const dx = p.x - gx;
+          const dy = p.y - gy;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < radiusSq) {
+            const pr = 1 - Math.sqrt(d2) / 210;
+            const target = pr * pr;
+            if (target > p.heat) p.heat += (target - p.heat) * 0.14;
+          }
+        }
+        if (!reduced && sweep < 1.3 && p.diag > sweep) continue;
+        const tw =
+          (0.5 + 0.5 * Math.sin(now * 0.0011 * p.spd + p.ph)) *
+          (0.5 + 0.5 * Math.sin(now * 0.00058 * p.spd + p.ph * 2.1));
+        const baseAlpha = (opts.baseAlpha || 0.05) + p.spark * 0.14 + tw * tw * 0.16 + p.heat * 0.65;
+        const alpha = Math.min(0.95, baseAlpha);
+        if (alpha <= 0.012) continue;
+        const size = (opts.dotSize || 1.25) * (0.85 + p.spark * 0.4 + p.heat * 0.85);
+        ctx.globalAlpha = alpha;
+        ctx.fillRect(p.x - size, p.y - size, size * 2, size * 2);
+      }
+      ctx.restore();
+    }
+
+    function frame(now) {
+      if (hasPointer) {
+        gx += (px - gx) * 0.16;
+        gy += (py - gy) * 0.16;
+      }
+      if (inView) draw(now);
+      if (!reduced) requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      const nx = e.clientX - r.left;
+      const ny = e.clientY - r.top;
+      if (!hasPointer) {
+        gx = nx;
+        gy = ny;
+      }
+      px = nx;
+      py = ny;
+      hasPointer = true;
+    }, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        inView = !!entries[0]?.isIntersecting;
+      }).observe(canvas);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    draw(performance.now());
+    if (!reduced) requestAnimationFrame(frame);
+  }
+
+  createDotField(document.getElementById('hero-field'), { pitch: 22, baseAlpha: 0.045, dotSize: 1.25 });
+  createDotField(document.getElementById('footer-field'), { pitch: 20, baseAlpha: 0.04, dotSize: 1.2, scatter: true });
+
+  // 8. Sticky 3-Tier Scale concentric canvas (#scale-canvas)
+  const scaleSec = document.getElementById('scale');
+  const scaleCanvas = document.getElementById('scale-canvas');
+  const scaleTiers = qsa('#scale .scale__tier');
+  let activeTier = 1;
+  let scaleProgress = 0;
+
+  function setTier(n) {
+    activeTier = n;
+    scaleTiers.forEach((t) => t.classList.toggle('is-active', Number(t.dataset.tier) === n));
+  }
+
+  scaleTiers.forEach((t) => {
+    const activate = () => setTier(Number(t.dataset.tier) || 1);
+    t.addEventListener('click', activate);
+    t.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activate();
+      }
+    });
+  });
+
+  if (scaleSec) {
+    const updateScaleScroll = () => {
+      const shell = scaleSec.querySelector('.scale-shell');
+      if (!shell) return;
+      const vh = window.innerHeight || 800;
+      const total = Math.max(1, shell.offsetHeight - vh);
+      const p = Math.min(1, Math.max(0, -shell.getBoundingClientRect().top / total));
+      scaleProgress = p;
+      const next = p < 0.34 ? 1 : p < 0.68 ? 2 : 3;
+      setTier(next);
+    };
+    window.addEventListener('scroll', rafThrottle(updateScaleScroll), { passive: true });
+    updateScaleScroll();
+  }
+
+  if (scaleCanvas && scaleCanvas.getContext) {
+    const sctx = scaleCanvas.getContext('2d');
+    let sw = 0;
+    let sh = 0;
+    let sdpr = 1;
+    let sInView = true;
+
+    function resizeScale() {
+      const r = scaleCanvas.parentElement.getBoundingClientRect();
+      sw = Math.max(1, r.width);
+      sh = Math.max(1, r.height);
+      sdpr = Math.min(window.devicePixelRatio || 1, 2);
+      scaleCanvas.width = Math.round(sw * sdpr);
+      scaleCanvas.height = Math.round(sh * sdpr);
+    }
+
+    function drawScale(now) {
+      if (!sw || !sh) return;
+      sctx.save();
+      sctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
+      sctx.clearRect(0, 0, sw, sh);
+
+      const cx = sw * 0.68;
+      const cy = sh * 0.44;
+      const t = reduced ? 0 : now * 0.00018;
+      const baseR = Math.min(sw, sh) * 0.16;
+      const rings = [1, 1.85, 2.85];
+
+      rings.forEach((mul, idx) => {
+        const tierNum = idx + 1;
+        const r = baseR * mul * (1 + scaleProgress * 0.12);
+        const isActive = activeTier === tierNum;
+        sctx.beginPath();
+        sctx.arc(cx, cy, r, 0, Math.PI * 2);
+        sctx.strokeStyle = isActive ? 'rgba(255, 255, 255, 0.34)' : 'rgba(255, 255, 255, 0.08)';
+        sctx.lineWidth = isActive ? 1.4 : 0.8;
+        sctx.stroke();
+
+        // Orbiting nodes on ring
+        const nodeCount = 3 + idx * 2;
+        for (let k = 0; k < nodeCount; k++) {
+          const ang = t * (idx % 2 === 0 ? 1 : -0.7) + (k / nodeCount) * Math.PI * 2;
+          const nx = cx + Math.cos(ang) * r;
+          const ny = cy + Math.sin(ang) * r;
+          sctx.fillStyle = isActive ? (k === 0 && tierNum === 3 ? '#ff6a28' : '#ffffff') : 'rgba(255,255,255,0.28)';
+          sctx.beginPath();
+          sctx.arc(nx, ny, isActive ? 3.2 : 2, 0, Math.PI * 2);
+          sctx.fill();
+        }
+      });
+      sctx.restore();
+    }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        sInView = !!entries[0]?.isIntersecting;
+      }).observe(scaleCanvas);
+    }
+
+    window.addEventListener('resize', resizeScale);
+    resizeScale();
+    drawScale(performance.now());
+    if (!reduced) {
+      const loopScale = (now) => {
+        if (sInView) drawScale(now);
+        requestAnimationFrame(loopScale);
+      };
+      requestAnimationFrame(loopScale);
+    }
+  }
+
+  // 9. Wafer reticle schematic canvas in #lab
+  const waferCanvas = document.getElementById('wafer-canvas');
+  if (waferCanvas && waferCanvas.getContext) {
+    const wctx = waferCanvas.getContext('2d');
+    function drawWafer() {
+      const r = waferCanvas.parentElement.getBoundingClientRect();
+      const ww = Math.max(1, r.width);
+      const wh = Math.max(1, r.height);
+      const wdpr = Math.min(window.devicePixelRatio || 1, 2);
+      waferCanvas.width = Math.round(ww * wdpr);
+      waferCanvas.height = Math.round(wh * wdpr);
+      wctx.save();
+      wctx.setTransform(wdpr, 0, 0, wdpr, 0, 0);
+      wctx.clearRect(0, 0, ww, wh);
+      const cx = ww * 0.34;
+      const cy = wh * 0.52;
+      const rad = Math.min(ww, wh) * 0.42;
+
+      wctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      wctx.lineWidth = 1;
+      wctx.beginPath();
+      wctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      wctx.stroke();
+
+      const step = 34;
+      wctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      for (let x = cx - rad; x <= cx + rad; x += step) {
+        for (let y = cy - rad; y <= cy + rad; y += step) {
+          if (Math.hypot(x - cx, y - cy) <= rad - step * 0.5) {
+            wctx.strokeRect(x, y, step - 4, step - 4);
+            if (Math.abs(x - cx) < step && Math.abs(y - cy) < step) {
+              wctx.fillStyle = 'rgba(255, 106, 40, 0.28)';
+              wctx.fillRect(x, y, step - 4, step - 4);
+            }
+          }
+        }
+      }
+      wctx.restore();
+    }
+    window.addEventListener('resize', drawWafer);
+    drawWafer();
+  }
+
+  // 10. Directory filtering (70 systems across 7 categories)
+  const repoSearch = document.getElementById('repo-search');
+  const filterBtns = qsa('.filter-btn');
+  const liveOnlyBtn = document.getElementById('live-only-btn');
+  const toggleGroupsBtn = document.getElementById('toggle-groups-btn');
+  const dirEmpty = document.getElementById('dir-empty');
+  const resetDirBtn = document.getElementById('reset-dir-filter');
+  const visibleCountEl = document.getElementById('dir-visible-count');
+  const starSearch = document.getElementById('star-search');
+  const copyLlmsBtn = document.getElementById('copy-llms');
+
   let activeCat = 'all';
   let liveOnly = false;
 
-  function syncToggleGroupsLabel() {
-    if (!toggleGroupsBtn) return;
-    const visibleGroups = Array.from(document.querySelectorAll('#directory-groups .dir-group:not([hidden])'));
-    const anyOpen = visibleGroups.some((g) => g.open);
-    toggleGroupsBtn.textContent = anyOpen ? 'Collapse All' : 'Expand All';
-  }
-
   function applyDirectoryFilters() {
     const query = (repoSearch?.value || '').trim().toLowerCase();
-    const groups = Array.from(document.querySelectorAll('#directory-groups .dir-group'));
+    const groups = qsa('#directory-groups .dir-group');
     let totalVisible = 0;
 
     groups.forEach((group) => {
-      const items = Array.from(group.querySelectorAll('.dir-item'));
+      const items = qsa('.dir-item', group);
       let groupVisible = 0;
 
       items.forEach((item) => {
@@ -202,23 +516,19 @@
       if (groupVisible > 0 && (query || activeCat !== 'all' || liveOnly)) {
         group.open = true;
       }
-      const countBadge = group.querySelector('.group-count');
-      if (countBadge) {
-        const unit = group.dataset.group === 'islamic' ? ['system', 'systems'] : ['repo', 'repos'];
-        countBadge.textContent = `${groupVisible} ${groupVisible === 1 ? unit[0] : unit[1]}`;
-      }
+      const badge = group.querySelector('.group-count');
+      if (badge) badge.textContent = `${groupVisible} ${groupVisible === 1 ? 'repo' : 'repos'}`;
       totalVisible += groupVisible;
     });
 
     if (visibleCountEl) visibleCountEl.textContent = `${totalVisible} shown`;
     if (dirEmpty) dirEmpty.hidden = totalVisible > 0;
-    syncToggleGroupsLabel();
   }
 
-  filterButtons.forEach((btn) => {
+  filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       activeCat = btn.dataset.cat || 'all';
-      filterButtons.forEach((b) => {
+      filterBtns.forEach((b) => {
         const on = b === btn;
         b.classList.toggle('active', on);
         b.setAttribute('aria-selected', String(on));
@@ -227,280 +537,80 @@
     });
   });
 
-  if (repoSearch) repoSearch.addEventListener('input', applyDirectoryFilters);
+  repoSearch?.addEventListener('input', applyDirectoryFilters);
 
-  if (liveOnlyBtn) {
-    liveOnlyBtn.addEventListener('click', () => {
-      liveOnly = !liveOnly;
-      liveOnlyBtn.setAttribute('aria-pressed', String(liveOnly));
-      applyDirectoryFilters();
-    });
-  }
-
-  if (toggleGroupsBtn) {
-    toggleGroupsBtn.addEventListener('click', () => {
-      const groups = Array.from(document.querySelectorAll('#directory-groups .dir-group:not([hidden])'));
-      const anyOpen = groups.some((g) => g.open);
-      groups.forEach((g) => {
-        g.open = !anyOpen;
-      });
-      syncToggleGroupsLabel();
-    });
-  }
-
-  document.querySelectorAll('#directory-groups .dir-group').forEach((g) => {
-    g.addEventListener('toggle', syncToggleGroupsLabel);
+  liveOnlyBtn?.addEventListener('click', () => {
+    liveOnly = !liveOnly;
+    liveOnlyBtn.setAttribute('aria-pressed', String(liveOnly));
+    applyDirectoryFilters();
   });
 
-  if (resetDirBtn) {
-    resetDirBtn.addEventListener('click', () => {
-      activeCat = 'all';
-      liveOnly = false;
-      if (repoSearch) repoSearch.value = '';
-      if (liveOnlyBtn) liveOnlyBtn.setAttribute('aria-pressed', 'false');
-      filterButtons.forEach((b) => {
-        const on = b.dataset.cat === 'all';
-        b.classList.toggle('active', on);
-        b.setAttribute('aria-selected', String(on));
-      });
+  toggleGroupsBtn?.addEventListener('click', () => {
+    const groups = qsa('#directory-groups .dir-group:not([hidden])');
+    const anyOpen = groups.some((g) => g.open);
+    groups.forEach((g) => {
+      g.open = !anyOpen;
+    });
+    toggleGroupsBtn.textContent = anyOpen ? 'Expand All' : 'Collapse All';
+  });
+
+  resetDirBtn?.addEventListener('click', () => {
+    activeCat = 'all';
+    liveOnly = false;
+    if (repoSearch) repoSearch.value = '';
+    liveOnlyBtn?.setAttribute('aria-pressed', 'false');
+    filterBtns.forEach((b) => {
+      const on = b.dataset.cat === 'all';
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    applyDirectoryFilters();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const tag = document.activeElement?.tagName;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+    if (e.key === 'Escape' && document.activeElement === repoSearch) {
+      repoSearch.value = '';
       applyDirectoryFilters();
-    });
-  }
+      repoSearch.blur();
+      return;
+    }
+    if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+      if (!repoSearch) return;
+      e.preventDefault();
+      document.getElementById('directory')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      setTimeout(() => repoSearch.focus({ preventScroll: true }), 180);
+    }
+  });
 
-  // Hugging Face Open AI Lab filtering (search + kind tabs)
-  const hfSearch = document.querySelector('#hf-search');
-  const hfFilterButtons = Array.from(document.querySelectorAll('.hf-filter-btn'));
-  const hfVisibleCountEl = document.querySelector('#hf-visible-count');
-  const hfEmpty = document.querySelector('#hf-empty');
-  const resetHfBtn = document.querySelector('#reset-hf-filter');
-  let activeHfKind = 'all';
-
-  function applyHfFilters() {
-    const query = (hfSearch?.value || '').trim().toLowerCase();
-    const cards = Array.from(document.querySelectorAll('#hf-grid .hf-card'));
-    let visible = 0;
-
-    cards.forEach((card) => {
-      const kindOk = activeHfKind === 'all' || card.dataset.hfKind === activeHfKind;
-      const hay = `${card.dataset.hfId || ''} ${card.dataset.tags || ''} ${card.textContent || ''}`.toLowerCase();
-      const searchOk = !query || hay.includes(query);
-      const show = kindOk && searchOk;
-      card.hidden = !show;
-      if (show) visible += 1;
-    });
-
-    if (hfVisibleCountEl) hfVisibleCountEl.textContent = `${visible} shown`;
-    if (hfEmpty) hfEmpty.hidden = visible > 0;
-  }
-
-  hfFilterButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeHfKind = btn.dataset.hfKind || 'all';
-      hfFilterButtons.forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle('active', on);
-        b.setAttribute('aria-selected', String(on));
-      });
-      applyHfFilters();
+  starSearch?.addEventListener('input', () => {
+    const q = starSearch.value.trim().toLowerCase();
+    qsa('#stars-grid .star-card').forEach((card) => {
+      card.hidden = Boolean(q && !(card.textContent || '').toLowerCase().includes(q));
     });
   });
 
-  if (hfSearch) hfSearch.addEventListener('input', applyHfFilters);
-
-  if (resetHfBtn) {
-    resetHfBtn.addEventListener('click', () => {
-      activeHfKind = 'all';
-      if (hfSearch) hfSearch.value = '';
-      hfFilterButtons.forEach((b) => {
-        const on = b.dataset.hfKind === 'all';
-        b.classList.toggle('active', on);
-        b.setAttribute('aria-selected', String(on));
-      });
-      applyHfFilters();
-    });
-  }
-
-  // Star Lists quick filter
-  if (starSearch) {
-    starSearch.addEventListener('input', () => {
-      const q = starSearch.value.trim().toLowerCase();
-      let visible = 0;
-      document.querySelectorAll('#stars-grid .star-card').forEach((card) => {
-        const hide = Boolean(q && !(card.textContent || '').toLowerCase().includes(q));
-        card.hidden = hide;
-        if (!hide) visible += 1;
-      });
-      if (starEmpty) starEmpty.hidden = visible > 0;
-    });
-  }
-
-  // Hero Graph Canvas (20 real @ridloabelian repos, orgs, and HF AI Lab hubs)
-  const canvas = document.querySelector('#hero-graph');
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
-    const nodesDef = [
-      { label: '@ridloabelian', kind: 'venture', r: 6.5, href: 'https://github.com/ridloabelian' },
-      { label: 'saif-agent', kind: 'infra', r: 5.4, href: 'https://github.com/ridloabelian/saif-agent' },
-      { label: 'saif-bot', kind: 'infra', r: 5.1, href: 'https://github.com/ridloabelian/saif-bot' },
-      { label: 'edge-anything', kind: 'infra', r: 5.0, href: 'https://github.com/ridloabelian/edge-anything' },
-      { label: 'waflare', kind: 'infra', r: 5.2, href: 'https://ridlo.id/waflare' },
-      { label: 'ghadhul-bashar', kind: 'sharia', r: 5.1, href: 'https://ridloabelian.github.io/ghadhul-bashar/' },
-      { label: 'dalil-guard', kind: 'sharia', r: 5.1, href: 'https://github.com/ridloabelian/dalil-guard' },
-      { label: 'quran.uno', kind: 'sharia', r: 5.2, href: 'https://quran.uno' },
-      { label: 'HF AI Lab', kind: 'hf', r: 5.6, href: '#ai-lab' },
-      { label: 'agent-spend-kit', kind: 'infra', r: 4.5, href: 'https://github.com/ridloabelian/agent-spend-kit' },
-      { label: 'mcp-ssh-server', kind: 'infra', r: 4.5, href: 'https://github.com/ridloabelian/mcp-ssh-server' },
-      { label: 'waqf-dao', kind: 'sharia', r: 5.1, href: 'https://waqf-dao-explorer.pages.dev' },
-      { label: 'waqf-odoo', kind: 'venture', r: 4.9, href: 'https://github.com/ridloabelian/waqf-odoo-modules' },
-      { label: '@amalproduktif', kind: 'venture', r: 4.8, href: 'https://github.com/amalproduktif' },
-      { label: '@asosiasinazhir', kind: 'venture', r: 4.7, href: 'https://github.com/asosiasinazhir' },
-      { label: 'trading-sop-rag', kind: 'note', r: 4.5, href: 'https://github.com/ridloabelian/trading-sop-rag' },
-      { label: 'awesome-rp0-id', kind: 'note', r: 4.5, href: 'https://github.com/ridloabelian/awesome-rp0-id' },
-      { label: 'ridlo.id', kind: 'venture', r: 5.5, href: 'https://ridlo.id' },
-      { label: 'fiqh-muashir', kind: 'sharia', r: 4.5, href: 'https://github.com/ridloabelian/fiqh-muashir' },
-      { label: 'agent-undo', kind: 'infra', r: 4.4, href: 'https://github.com/ridloabelian/agent-undo' },
-    ];
-    const links = [
-      [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [0, 11], [0, 12], [0, 17],
-      [1, 2], [1, 9], [1, 10], [1, 19], [2, 10], [3, 4], [3, 16], [5, 8], [6, 8], [6, 18], [7, 8], [7, 11],
-      [8, 17], [8, 18], [9, 19], [11, 14], [12, 13], [12, 14], [13, 17], [15, 17], [16, 17],
-    ];
-    const palette = {
-      venture: '#10b981',
-      note: '#e5c158',
-      infra: '#60a5fa',
-      sharia: '#a78bfa',
-      hf: '#f5b942',
-    };
-
-    let w = 0;
-    let h = 0;
-    let dpr = 1;
-    let points = [];
-    let hoverIdx = -1;
-
-    function layout() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = canvas.clientWidth;
-      h = canvas.clientHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      points = nodesDef.map((n, i) => {
-        const angle = (i / nodesDef.length) * Math.PI * 2;
-        const rx = w * (0.2 + (i % 3) * 0.085);
-        const ry = h * (0.2 + ((i + 1) % 3) * 0.085);
-        return {
-          ...n,
-          x: i === 0 ? w * 0.5 : w * 0.5 + Math.cos(angle) * rx,
-          y: i === 0 ? h * 0.5 : h * 0.5 + Math.sin(angle) * ry,
-          vx: (Math.random() - 0.5) * 0.14,
-          vy: (Math.random() - 0.5) * 0.14,
-        };
-      });
+  copyLlmsBtn?.addEventListener('click', async () => {
+    const orig = 'curl -fsSL https://ridlo.id/llms.txt';
+    try {
+      await navigator.clipboard.writeText(orig);
+      copyLlmsBtn.textContent = 'Copied to clipboard';
+    } catch {
+      copyLlmsBtn.textContent = 'ridlo.id/llms.txt';
     }
+    setTimeout(() => {
+      copyLlmsBtn.textContent = orig;
+    }, 1800);
+  });
 
-    canvas.addEventListener('pointermove', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      hoverIdx = points.findIndex((p) => Math.hypot(p.x - px, p.y - py) < p.r + 12);
-      canvas.style.cursor = hoverIdx >= 0 ? 'pointer' : 'default';
-    });
-
-    canvas.addEventListener('pointerleave', () => {
-      hoverIdx = -1;
-    });
-
-    canvas.addEventListener('click', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      const idx = points.findIndex((p) => Math.hypot(p.x - px, p.y - py) < p.r + 12);
-      if (idx < 0) return;
-      const target = points[idx].href;
-      if (!target) return;
-      if (target.startsWith('#')) {
-        document.querySelector(target)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-      } else if (isSafeHttpsUrl(target)) {
-        window.open(target, '_blank', 'noopener,noreferrer');
-      }
-    });
-
-    function draw() {
-      const isLight = root.dataset.theme === 'light';
-      ctx.clearRect(0, 0, w, h);
-
-      for (const [ai, bi] of links) {
-        const a = points[ai];
-        const b = points[bi];
-        const active = hoverIdx === ai || hoverIdx === bi;
-        ctx.strokeStyle = active
-          ? isLight ? 'rgba(5, 150, 105, 0.55)' : 'rgba(16, 185, 129, 0.55)'
-          : isLight ? 'rgba(9, 9, 11, 0.12)' : 'rgba(255, 255, 255, 0.12)';
-        ctx.lineWidth = active ? 1.2 : 0.7;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      }
-
-      points.forEach((p, idx) => {
-        if (!reduceMotion && idx !== 0) {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < 28 || p.x > w - 28) p.vx *= -1;
-          if (p.y < 22 || p.y > h - 22) p.vy *= -1;
-        }
-        const isHover = idx === hoverIdx;
-        ctx.fillStyle = palette[p.kind];
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, isHover ? p.r + 2.5 : p.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (idx === 0 || isHover || p.r >= 5.1) {
-          ctx.font = isHover ? '600 11px "Geist Mono", monospace' : '500 10px "Geist Mono", monospace';
-          ctx.fillStyle = isLight ? '#18181b' : '#e4e4e7';
-          ctx.fillText(p.label, p.x + p.r + 6, p.y + 3.5);
-        }
-      });
-
-      if (!reduceMotion) requestAnimationFrame(draw);
-    }
-
-    redrawHeroCanvas = () => {
-      if (reduceMotion) draw();
-    };
-    window.addEventListener('resize', () => {
-      layout();
-      if (reduceMotion) draw();
-    });
-    layout();
-    draw();
-  }
-
-  // Live telemetry helpers
-  const syncSources = { gh: false, hf: false, brain: false };
-  function markSynced(source) {
-    syncSources[source] = true;
-    const syncBadge = document.querySelector('#sync-badge');
-    if (!syncBadge) return;
-    const active = [];
-    if (syncSources.gh) active.push('GH');
-    if (syncSources.hf) active.push('HF');
-    if (syncSources.brain) active.push('RIDLO.ID');
-    if (active.length > 0) {
-      syncBadge.textContent = `LIVE · ${active.join(' × ')}`;
-    }
-  }
-
-  async function fetchWithTimeout(url, ms = 6500) {
+  // 11. Live Sync (6s timeout, safe DOM APIs only, https:// validated)
+  async function fetchWithTimeout(url, ms = 6000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), ms);
     try {
       const res = await fetch(url, { signal: controller.signal });
-      if (!res.ok) return null;
-      return res;
+      return res.ok ? res : null;
     } catch {
       return null;
     } finally {
@@ -508,17 +618,6 @@
     }
   }
 
-  function inferRepoCategory(repo) {
-    const text = `${repo.name || ''} ${repo.description || ''}`.toLowerCase();
-    if (/odoo|nazhir-reach/.test(text)) return 'erp';
-    if (/dalil|shamela|fiqh|turath|quran/.test(text)) return 'islamic';
-    if (/trading|macro|fx44|pinescript|lambung-kapal|shariah-brain/.test(text)) return 'quant';
-    if (/waqf-dao|waqf-chain|shariah-defi|nazhir\.id|conviq|fwp\.or\.id|warm-crm|throwaway-event/.test(text)) return 'web3';
-    if (/awesome-(rp0|cloudflare|oracle|google|supabase|telegram|huggingface|local|meta)/.test(text)) return 'rp0';
-    return 'agentic';
-  }
-
-  // 1. Live sync Curated Star Lists from github.com/ridloabelian README.md
   async function syncStarListsFromReadme() {
     const res = await fetchWithTimeout('https://raw.githubusercontent.com/ridloabelian/ridloabelian/main/README.md');
     if (!res) return;
@@ -545,24 +644,14 @@
     }
 
     if (listsCount && totalStars) {
-      const listsEl = document.querySelector('[data-gh="lists"]');
-      const starsEl = document.querySelector('[data-gh="stars"]');
-      const summaryEl = document.querySelector('[data-star-summary]');
-      const shortEl = document.querySelector('[data-star-short]');
+      qsa('[data-gh="lists"]').forEach((el) => (el.textContent = listsCount));
+      qsa('[data-gh="stars"]').forEach((el) => (el.textContent = `${totalStars}★`));
       const headingEl = document.querySelector('[data-star-heading]');
-      const navStarsEl = document.querySelector('[data-nav-stars]');
-      if (listsEl) listsEl.textContent = listsCount;
-      if (starsEl) starsEl.textContent = `${totalStars}★`;
-      if (summaryEl) summaryEl.textContent = `Star Lists · ${listsCount} Lists · ${totalStars}★`;
-      if (shortEl) shortEl.textContent = `${listsCount} Star Lists (${totalStars}★)`;
       if (headingEl) headingEl.textContent = `${listsCount} Star Lists · ${totalStars}★`;
-      if (navStarsEl) navStarsEl.textContent = `${totalStars}★ Lists`;
     }
 
-    const starsGrid = document.querySelector('#stars-grid');
-    if (starsGrid && parsedCounts.size > 0) {
-      const cards = Array.from(starsGrid.querySelectorAll('.star-card'));
-      cards.forEach((card) => {
+    if (parsedCounts.size > 0) {
+      qsa('#stars-grid .star-card').forEach((card) => {
         const slug = card.dataset.listSlug;
         if (slug && parsedCounts.has(slug)) {
           const count = parsedCounts.get(slug);
@@ -571,62 +660,45 @@
           card.style.setProperty('--bar-pct', `${Math.max(5, Math.round((count / maxCount) * 100))}%`);
         }
       });
-      cards.sort((a, b) => {
-        const ca = parsedCounts.get(a.dataset.listSlug) ?? 0;
-        const cb = parsedCounts.get(b.dataset.listSlug) ?? 0;
-        return cb - ca;
-      });
-      starsGrid.append(...cards);
     }
   }
 
-  // 2. Live sync GitHub public repos, languages & recent pushes
   async function syncGitHubApi() {
     const [userRes, reposRes] = await Promise.all([
       fetchWithTimeout('https://api.github.com/users/ridloabelian'),
       fetchWithTimeout('https://api.github.com/users/ridloabelian/repos?per_page=100&sort=pushed'),
     ]);
 
-    let publicTotal = null;
     if (userRes) {
       const user = await userRes.json();
-      const repoCountEl = document.querySelector('[data-gh="repos"]');
       if (typeof user.public_repos === 'number') {
-        publicTotal = user.public_repos;
-        if (repoCountEl) repoCountEl.textContent = String(publicTotal);
+        qsa('[data-gh="repos"]').forEach((el) => (el.textContent = String(user.public_repos)));
       }
-      markSynced('gh');
     }
 
     if (!reposRes) return;
     const repos = await reposRes.json();
     if (!Array.isArray(repos)) return;
-    markSynced('gh');
 
     const active = repos.filter((r) => !r.fork && !r.archived);
-    const summaryEl = document.querySelector('#gh-repo-summary');
-    if (summaryEl) {
-      summaryEl.textContent = `${active.length} ACTIVE · ${publicTotal ?? repos.length} PUBLIC`;
-    }
+    const summaryEl = document.getElementById('gh-repo-summary');
+    if (summaryEl) summaryEl.textContent = `${active.length} ACTIVE · ${repos.length} PUBLIC`;
 
-    const pushList = document.querySelector('#recent-pushes');
+    const pushList = document.getElementById('recent-pushes');
     if (pushList && active.length > 0) {
       pushList.replaceChildren(
         ...active.slice(0, 5).map((repo) => {
           const li = document.createElement('li');
           const a = document.createElement('a');
-          a.href = isSafeHttpsUrl(repo.html_url) ? repo.html_url : '#';
+          a.href = typeof repo.html_url === 'string' && repo.html_url.startsWith('https://') ? repo.html_url : '#';
           a.target = '_blank';
-          a.rel = 'noopener';
-
+          a.rel = 'noopener noreferrer';
           const code = document.createElement('code');
           code.textContent = repo.name;
-
           const span = document.createElement('span');
           const lang = repo.language || 'Markdown';
-          const desc = (repo.description || '').slice(0, 44);
+          const desc = (repo.description || '').slice(0, 48);
           span.textContent = desc ? `${lang} · ${desc}` : lang;
-
           a.append(code, span);
           li.appendChild(a);
           return li;
@@ -634,59 +706,13 @@
       );
     }
 
-    const langCounts = new Map();
-    active.forEach((r) => {
-      if (!r.language) return;
-      langCounts.set(r.language, (langCounts.get(r.language) || 0) + 1);
-    });
-    const langTotal = Array.from(langCounts.values()).reduce((a, b) => a + b, 0);
-    const langColors = {
-      TypeScript: '#3178c6',
-      Python: '#3572A5',
-      JavaScript: '#f1e05a',
-      Rust: '#dea584',
-      Go: '#00ADD8',
-      Solidity: '#a78bfa',
-      Ruby: '#cc342d',
-      Shell: '#89e051',
-      HTML: '#e34c26',
-    };
-    const langBar = document.querySelector('#lang-bar');
-    const langLegend = document.querySelector('#lang-legend');
-    if (langBar && langLegend && langTotal > 0) {
-      const sorted = Array.from(langCounts.entries()).sort((a, b) => b[1] - a[1]);
-      const top = sorted.slice(0, 5);
-      const restCount = sorted.slice(5).reduce((sum, [, c]) => sum + c, 0);
-      if (restCount > 0) top.push(['Other', restCount]);
-
-      langBar.replaceChildren(
-        ...top.map(([name, cnt]) => {
-          const seg = document.createElement('span');
-          seg.style.width = `${Math.max(3, (cnt / langTotal) * 100).toFixed(1)}%`;
-          seg.style.background = langColors[name] || '#10b981';
-          seg.title = `${name}: ${cnt} repos`;
-          return seg;
-        })
-      );
-
-      langLegend.replaceChildren(
-        ...top.map(([name, cnt]) => {
-          const item = document.createElement('span');
-          const dot = document.createElement('i');
-          dot.style.background = langColors[name] || '#10b981';
-          item.append(dot, document.createTextNode(`${name} (${cnt})`));
-          return item;
-        })
-      );
-    }
-
     const known = new Set();
-    document.querySelectorAll('#directory-groups .dir-item').forEach((card) => {
+    qsa('#directory-groups .dir-item').forEach((card) => {
       if (card.dataset.repo) known.add(card.dataset.repo);
     });
 
     const repoMap = new Map(active.map((r) => [r.name, r]));
-    document.querySelectorAll('#directory-groups .dir-item').forEach((card) => {
+    qsa('#directory-groups .dir-item').forEach((card) => {
       const info = repoMap.get(card.dataset.repo);
       if (info && info.stargazers_count > 0 && !card.querySelector('.star-chip')) {
         const top = card.querySelector('.dir-top');
@@ -697,19 +723,17 @@
         if (!badges && top) {
           badges = document.createElement('div');
           badges.className = 'dir-badges';
-          const existingTag = top.querySelector('.stack-tag');
-          if (existingTag) badges.appendChild(existingTag);
           top.appendChild(badges);
         }
-        if (badges) badges.appendChild(chip);
+        badges?.appendChild(chip);
       }
     });
 
     const extraRepos = active.filter(
       (r) => !known.has(r.name) && r.name !== 'ridloabelian' && r.name !== 'ridloabelian.github.io' && r.description
     );
-    const groupsRoot = document.querySelector('#directory-groups');
-    if (groupsRoot && extraRepos.length > 0 && !document.querySelector('#dir-dynamic')) {
+    const groupsRoot = document.getElementById('directory-groups');
+    if (groupsRoot && extraRepos.length > 0 && !document.getElementById('dir-dynamic')) {
       const details = document.createElement('details');
       details.className = 'dir-group';
       details.id = 'dir-dynamic';
@@ -727,30 +751,31 @@
       grid.className = 'dir-grid';
 
       extraRepos.forEach((r) => {
+        const hasLiveUrl = typeof r.homepage === 'string' && r.homepage.startsWith('https://');
         const card = document.createElement('article');
-        card.className = 'dir-item card-spot';
-        card.dataset.cat = inferRepoCategory(r);
+        card.className = 'dir-item';
+        card.dataset.cat = 'agentic';
         card.dataset.repo = r.name;
-        card.dataset.live = isSafeHttpsUrl(r.homepage) ? 'true' : 'false';
+        card.dataset.live = hasLiveUrl ? 'true' : 'false';
         card.dataset.tags = `${r.language || ''} ${r.description || ''}`;
 
         const top = document.createElement('div');
         top.className = 'dir-top';
         const link = document.createElement('a');
-        link.href = isSafeHttpsUrl(r.html_url) ? r.html_url : '#';
+        link.href = typeof r.html_url === 'string' && r.html_url.startsWith('https://') ? r.html_url : '#';
         link.target = '_blank';
-        link.rel = 'noopener';
-        link.textContent = `${r.name} ↗`;
+        link.rel = 'noopener noreferrer';
+        link.textContent = r.name;
 
         const badges = document.createElement('div');
         badges.className = 'dir-badges';
-        if (isSafeHttpsUrl(r.homepage)) {
+        if (hasLiveUrl) {
           const live = document.createElement('a');
           live.className = 'live-tag';
           live.href = r.homepage;
           live.target = '_blank';
-          live.rel = 'noopener';
-          live.textContent = 'Live ↗';
+          live.rel = 'noopener noreferrer';
+          live.textContent = 'Live';
           badges.appendChild(live);
         }
         const lang = document.createElement('span');
@@ -767,43 +792,34 @@
 
       details.append(summary, grid);
       groupsRoot.appendChild(details);
-
-      const totalDirCount = document.querySelectorAll('#directory-groups .dir-item').length;
-      const allBtn = document.querySelector('[data-all-count]');
-      const navRepos = document.querySelector('[data-nav-repos]');
-      if (allBtn) allBtn.textContent = `All · ${totalDirCount}`;
-      if (navRepos) navRepos.textContent = `${totalDirCount} Systems`;
-
       applyDirectoryFilters();
     }
   }
 
-  // 3. Shared fetch for ridlo.id/api/brain.json (used by Second Brain Bridge & HF AI Lab)
-  const brainDataPromise = fetchWithTimeout('https://ridlo.id/api/brain.json')
-    .then((res) => (res ? res.json() : null))
-    .catch(() => null);
-
   async function syncSecondBrain() {
-    const data = await brainDataPromise;
-    if (!data) return;
-    markSynced('brain');
-
+    const res = await fetchWithTimeout('https://ridlo.id/api/brain.json');
+    if (!res) return;
+    const data = await res.json();
     const stats = data.stats || {};
-    const statMap = {
+    const map = {
       notes: stats.atomicNotes,
       essays: stats.essays,
       ventures: stats.ventures,
       edges: stats.connections,
     };
-    Object.entries(statMap).forEach(([key, val]) => {
-      if (typeof val === 'number') {
-        document.querySelectorAll(`[data-stat="${key}"]`).forEach((el) => {
-          el.textContent = String(val);
-        });
+    Object.entries(map).forEach(([k, v]) => {
+      if (typeof v === 'number') {
+        qsa(`[data-stat="${k}"]`).forEach((el) => (el.textContent = String(v)));
       }
     });
+    if (typeof stats.connections === 'number') {
+      qsa('[data-stat="edges-label"]').forEach((el) => (el.textContent = `${stats.connections} Edges`));
+    }
 
-    const streamEl = document.querySelector('#brain-stream');
+    const syncStatus = document.getElementById('sync-status');
+    if (syncStatus) syncStatus.textContent = 'LIVE · GITHUB × RIDLO.ID';
+
+    const streamEl = document.getElementById('brain-stream');
     const kg = data.knowledgeGraph || {};
     const notes = Array.isArray(kg.notes) ? kg.notes : [];
     const essays = Array.isArray(kg.essays) ? kg.essays : [];
@@ -828,7 +844,7 @@
         });
       });
 
-      const valid = items.filter((it) => isSafeHttpsUrl(it.url));
+      const valid = items.filter((it) => typeof it.url === 'string' && it.url.startsWith('https://'));
       if (valid.length >= 3) {
         streamEl.replaceChildren(
           ...valid.map((item) => {
@@ -836,15 +852,13 @@
             const a = document.createElement('a');
             a.href = item.url;
             a.target = '_blank';
-            a.rel = 'noopener';
-
+            a.rel = 'noopener noreferrer';
             const t = document.createElement('time');
             t.textContent = item.tag;
             const s = document.createElement('span');
             s.textContent = item.title;
             const b = document.createElement('b');
             b.textContent = item.badge;
-
             a.append(t, s, b);
             li.appendChild(a);
             return li;
@@ -854,167 +868,7 @@
     }
   }
 
-  function createDynamicHfCard(item, kind, meta) {
-    const id = item.id;
-    const slug = id.split('/').slice(1).join('/') || id;
-    const hubUrl = isSafeHttpsUrl(meta?.hubUrl)
-      ? meta.hubUrl
-      : kind === 'model'
-        ? `https://huggingface.co/${id}`
-        : `https://huggingface.co/${kind}s/${id}`;
-
-    const card = document.createElement('article');
-    card.className = 'hf-card card-spot';
-    card.dataset.hfKind = kind;
-    card.dataset.hfId = id;
-    card.dataset.tags = `${kind} ${(item.tags || []).join(' ')} ${meta?.shortDescription || ''}`;
-
-    const top = document.createElement('div');
-    top.className = 'hf-card-top';
-    const kindBadge = document.createElement('span');
-    kindBadge.className = `hf-kind-badge ${kind}`;
-    kindBadge.textContent = kind === 'space' ? '$0 STATIC SPACE' : kind.toUpperCase();
-    top.appendChild(kindBadge);
-
-    if (kind === 'space') {
-      const liveTag = document.createElement('span');
-      liveTag.className = 'live-tag';
-      liveTag.textContent = 'Running ↗';
-      top.appendChild(liveTag);
-    } else if (typeof item.downloads === 'number' && item.downloads > 0) {
-      const dl = document.createElement('span');
-      dl.className = 'stack-tag hf-dl';
-      dl.dataset.hfDl = '';
-      dl.textContent = `↓ ${item.downloads}`;
-      top.appendChild(dl);
-    }
-
-    const h3 = document.createElement('h3');
-    const titleLink = document.createElement('a');
-    titleLink.href = hubUrl;
-    titleLink.target = '_blank';
-    titleLink.rel = 'noopener';
-    titleLink.textContent = `${meta?.title || slug} ↗`;
-    h3.appendChild(titleLink);
-
-    const metric = document.createElement('span');
-    metric.className = 'hf-metric';
-    metric.textContent = meta?.metricLabel || item.pipeline_tag || item.sdk || 'Open Artifact';
-
-    const desc = document.createElement('p');
-    desc.textContent =
-      meta?.shortDescription ||
-      item.cardData?.short_description ||
-      `Open ${kind} on Hugging Face (@ridloabelian).`;
-
-    const foot = document.createElement('div');
-    foot.className = 'hf-card-foot';
-    const footLink = document.createElement('a');
-    footLink.href = hubUrl;
-    footLink.target = '_blank';
-    footLink.rel = 'noopener';
-    footLink.textContent = kind === 'space' ? 'Open Space ↗' : kind === 'dataset' ? 'Dataset Viewer ↗' : 'Model Card ↗';
-    foot.appendChild(footLink);
-
-    card.append(top, h3, metric, desc, foot);
-    return card;
-  }
-
-  // 4. Live sync Hugging Face Open AI Lab (models, datasets, spaces + brain.json enrichment)
-  async function syncHuggingFaceLab() {
-    const [modelsRes, datasetsRes, spacesRes, brainData] = await Promise.all([
-      fetchWithTimeout('https://huggingface.co/api/models?author=ridloabelian'),
-      fetchWithTimeout('https://huggingface.co/api/datasets?author=ridloabelian'),
-      fetchWithTimeout('https://huggingface.co/api/spaces?author=ridloabelian'),
-      brainDataPromise,
-    ]);
-
-    if (!modelsRes && !datasetsRes && !spacesRes) return;
-    markSynced('hf');
-
-    const [models, datasets, spaces] = await Promise.all([
-      modelsRes ? modelsRes.json().catch(() => []) : Promise.resolve([]),
-      datasetsRes ? datasetsRes.json().catch(() => []) : Promise.resolve([]),
-      spacesRes ? spacesRes.json().catch(() => []) : Promise.resolve([]),
-    ]);
-
-    const metaMap = new Map();
-    const hub = brainData?.huggingFaceHub || {};
-    [
-      ['model', hub.models],
-      ['dataset', hub.datasets],
-      ['space', hub.spaces],
-    ].forEach(([kind, list]) => {
-      if (!Array.isArray(list)) return;
-      list.forEach((entry) => {
-        if (entry?.id) metaMap.set(`${kind}:${entry.id}`, entry);
-      });
-    });
-
-    const hfGrid = document.querySelector('#hf-grid');
-    const existingKeys = new Set();
-    document.querySelectorAll('#hf-grid .hf-card').forEach((card) => {
-      if (card.dataset.hfKind && card.dataset.hfId) {
-        existingKeys.add(`${card.dataset.hfKind}:${card.dataset.hfId}`);
-      }
-    });
-
-    const groups = [
-      ['model', Array.isArray(models) ? models : []],
-      ['dataset', Array.isArray(datasets) ? datasets : []],
-      ['space', Array.isArray(spaces) ? spaces : []],
-    ];
-
-    groups.forEach(([kind, list]) => {
-      list.forEach((item) => {
-        if (!item?.id || item.private) return;
-        const key = `${kind}:${item.id}`;
-        const existingCard = Array.from(document.querySelectorAll('#hf-grid .hf-card')).find(
-          (c) => c.dataset.hfKind === kind && c.dataset.hfId === item.id
-        );
-        if (existingCard) {
-          if (typeof item.downloads === 'number' && item.downloads > 0) {
-            const dlEl = existingCard.querySelector('[data-hf-dl]');
-            if (dlEl) dlEl.textContent = `↓ ${item.downloads}`;
-          }
-        } else if (hfGrid && !existingKeys.has(key)) {
-          existingKeys.add(key);
-          hfGrid.appendChild(createDynamicHfCard(item, kind, metaMap.get(key)));
-        }
-      });
-    });
-
-    const allCards = Array.from(document.querySelectorAll('#hf-grid .hf-card'));
-    const totalCount = allCards.length;
-    const modelCount = allCards.filter((c) => c.dataset.hfKind === 'model').length;
-    const datasetCount = allCards.filter((c) => c.dataset.hfKind === 'dataset').length;
-    const spaceCount = allCards.filter((c) => c.dataset.hfKind === 'space').length;
-
-    const totalEl = document.querySelector('[data-hf="total"]');
-    const summaryEl = document.querySelector('[data-hf-summary]');
-    const headingEl = document.querySelector('[data-hf-heading]');
-    const navHfEl = document.querySelector('[data-nav-hf]');
-    if (totalEl) totalEl.textContent = String(totalCount);
-    if (summaryEl) summaryEl.textContent = `🤗 AI Lab · ${totalCount} HF Repos`;
-    if (headingEl) headingEl.textContent = `${totalCount} Open-Weight Artifacts.`;
-    if (navHfEl) navHfEl.textContent = `${totalCount} AI Lab`;
-
-    const tabLabels = {
-      all: `All · ${totalCount}`,
-      model: `🧠 Edge Models · ${modelCount}`,
-      dataset: `📊 Datasets · ${datasetCount}`,
-      space: `⚡ $0 Spaces · ${spaceCount}`,
-    };
-    hfFilterButtons.forEach((btn) => {
-      const k = btn.dataset.hfKind;
-      if (k && tabLabels[k]) btn.textContent = tabLabels[k];
-    });
-
-    applyHfFilters();
-  }
-
   syncStarListsFromReadme();
   syncGitHubApi();
   syncSecondBrain();
-  syncHuggingFaceLab();
 })();
