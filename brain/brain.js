@@ -12,6 +12,24 @@
   const syncStatus = document.querySelector('#sync-status');
   const searchInput = document.querySelector('#node-search');
   const typePills = Array.from(document.querySelectorAll('.pill'));
+  const themeBtn = document.getElementById('theme-toggle');
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+  function applyTheme(mode) {
+    const isDark = mode !== 'light';
+    root.classList.toggle('dark', isDark);
+    root.classList.toggle('light', !isDark);
+    if (themeMeta) themeMeta.content = isDark ? '#13111c' : '#f1f0ef';
+    if (themeBtn) themeBtn.setAttribute('aria-pressed', String(isDark));
+    try {
+      localStorage.setItem('ra-theme', isDark ? 'dark' : 'light');
+    } catch {}
+  }
+
+  applyTheme(root.classList.contains('light') ? 'light' : 'dark');
+  themeBtn?.addEventListener('click', () => {
+    applyTheme(root.classList.contains('dark') ? 'light' : 'dark');
+  });
 
   const FALLBACK_NODES = [
     { slug: 'saif-scalable-agentic-infrastructure-factory', label: 'SAIF', type: 'venture', desc: 'AI-native One-Person Company & Managed Agentic App Store governed by the 10-Gate Commercialization Filter.', url: 'https://ridlo.id/projects/saif-scalable-agentic-infrastructure-factory' },
@@ -154,11 +172,14 @@
   }
 
   function colorFor(node) {
-    if (node.type === 'venture') return '#ffffff';
-    if (node.type === 'essay') return '#a1a1aa';
-    if (node.type === 'hf') return '#ff6a28';
-    if (node.type === 'note' && node.stage && node.stage !== 'evergreen') return '#71717a';
-    return '#ff6a28';
+    const isDark = root.classList.contains('dark');
+    if (node.type === 'venture') return isDark ? '#42946e' : '#367859';
+    if (node.type === 'essay') return isDark ? '#5b8def' : '#2d5bd1';
+    if (node.type === 'hf') return isDark ? '#bf92ec' : '#7156aa';
+    if (node.type === 'note' && node.stage && node.stage !== 'evergreen') {
+      return isDark ? '#868593' : '#626072';
+    }
+    return isDark ? '#eab38a' : '#b26425';
   }
 
   function matchesFilter(node) {
@@ -349,6 +370,9 @@
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
 
     const activeNode = hoverNode || selectedNode;
+    const isDark = root.classList.contains('dark');
+    const edgeRgb = isDark ? '255, 255, 255' : '28, 26, 40';
+    const hiEdgeRgb = isDark ? '166, 103, 228' : '113, 86, 170';
 
     for (const [ai, bi] of edges) {
       const a = nodes[ai];
@@ -356,11 +380,11 @@
       const aMatch = matchesFilter(a);
       const bMatch = matchesFilter(b);
       const isHighlight = activeNode && (activeNode.idx === ai || activeNode.idx === bi);
-      const alpha = !aMatch && !bMatch ? 0.04 : isHighlight ? 0.65 : 0.14;
+      const alpha = !aMatch && !bMatch ? 0.04 : isHighlight ? 0.68 : 0.16;
       ctx.strokeStyle = isHighlight
-        ? `rgba(255, 106, 40, ${alpha})`
-        : `rgba(255, 255, 255, ${alpha})`;
-      ctx.lineWidth = isHighlight ? 1.3 / scale : 0.7 / scale;
+        ? `rgba(${hiEdgeRgb}, ${alpha})`
+        : `rgba(${edgeRgb}, ${alpha})`;
+      ctx.lineWidth = isHighlight ? 1.4 / scale : 0.75 / scale;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
@@ -372,25 +396,25 @@
       const isFocus = n === hoverNode || n === selectedNode;
       const radius = isFocus ? n.r + 2.5 : n.r;
       ctx.globalAlpha = visible ? 1 : 0.14;
-      ctx.fillStyle = n.type === 'hf' ? '#18181b' : colorFor(n);
+      ctx.fillStyle = n.type === 'hf' ? (isDark ? '#181622' : '#ffffff') : colorFor(n);
       ctx.beginPath();
       ctx.arc(n.x, n.y, radius, 0, Math.PI * 2);
       ctx.fill();
 
       if (n.type === 'hf') {
-        ctx.strokeStyle = '#ff6a28';
-        ctx.lineWidth = (isFocus ? 2.2 : 1.6) / scale;
+        ctx.strokeStyle = isDark ? '#bf92ec' : '#7156aa';
+        ctx.lineWidth = (isFocus ? 2.2 : 1.7) / scale;
         ctx.stroke();
       }
       if (isFocus) {
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.4 / scale;
+        ctx.strokeStyle = isDark ? '#ffffff' : '#1c1a28';
+        ctx.lineWidth = 1.5 / scale;
         ctx.stroke();
       }
 
       if ((visible && (n.type === 'venture' || isFocus || scale > 1.25)) || (searchQuery && visible)) {
-        ctx.font = `${isFocus ? 600 : 500} ${10.5 / Math.max(0.85, Math.min(scale, 1.3))}px "Space Grotesk", sans-serif`;
-        ctx.fillStyle = '#ededee';
+        ctx.font = `${isFocus ? 600 : 500} ${10.5 / Math.max(0.85, Math.min(scale, 1.3))}px "JetBrains Mono", sans-serif`;
+        ctx.fillStyle = isDark ? '#f7f7f8' : '#1c1a28';
         ctx.fillText(n.label, n.x + n.r + 6, n.y + 3.5);
       }
       ctx.globalAlpha = 1;
